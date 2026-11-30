@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ESLint, type Linter } from 'eslint'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { itemAt } from './src/shared/lib/itemAt.ts'
 
 // Each architecture rule of eslint.config.js, seen firing on the smallest file
 // that breaks it, and seen silent on files that keep to it: relaxing a rule
@@ -17,7 +18,7 @@ beforeAll(async () => {
 }, 30_000)
 
 async function lint(path: string, code: string): Promise<Linter.LintMessage[]> {
-  const [result] = await eslint.lintText(code, { filePath: path })
+  const result = itemAt(await eslint.lintText(code, { filePath: path }), 0)
   return result.messages
 }
 
@@ -399,7 +400,10 @@ describe('the layers over what fsd-lint 1.2.1 does not read: re-exports and a dy
     try {
       symlinkSync(import.meta.dirname, project, 'junction')
       const throughLink = new ESLint({ cwd: project })
-      const [result] = await throughLink.lintText("export * from '@/app/main'\n", { filePath: 'src/shared/lib/up.ts' })
+      const result = itemAt(
+        await throughLink.lintText("export * from '@/app/main'\n", { filePath: 'src/shared/lib/up.ts' }),
+        0,
+      )
 
       expect(result.messages.map((message) => message.messageId)).toEqual(['reExportFromAbove'])
     } finally {

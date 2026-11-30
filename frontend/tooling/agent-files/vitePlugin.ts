@@ -16,7 +16,7 @@ export function agentFilesPlugin(): Plugin {
       const files = new Map(buildAgentFiles().map((file) => [file.path, file]))
 
       server.middlewares.use((request, response, next) => {
-        const path = (request.url ?? '').split('?')[0]
+        const path = (request.url ?? '').replace(/\?.*/s, '')
         const file = files.get(path)
         if (file === undefined) {
           next()

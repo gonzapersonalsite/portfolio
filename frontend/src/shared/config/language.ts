@@ -12,7 +12,7 @@ export const LANGUAGE_QUERY_PARAM = 'lang'
 
 // Accepts regional tags such as 'es-ES' and rejects any language the UI is not translated into.
 export const toSupportedLanguage = (value: string | null | undefined): Language | null => {
-  const base = value?.split('-')[0].toLowerCase()
+  const base = value?.replace(/-.*/s, '').toLowerCase()
   return SUPPORTED_LANGUAGES.find((language) => language === base) ?? null
 }
 

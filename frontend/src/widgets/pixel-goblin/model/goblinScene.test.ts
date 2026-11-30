@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { itemAt } from '@/shared/lib'
 import {
   GOBLIN_GROUND_OFFSET_PERCENT,
   GOBLIN_LOST_LOOP_SECONDS,
@@ -80,12 +81,14 @@ describe('goblinScene', () => {
     expect(scene.portals.entry.corePulse.dur).toBe('16s')
     expect(scene.portals.entry.corePulse.calcMode).toBe('spline')
     expect(scene.portals.entry.ripples).toHaveLength(6)
-    expect(scene.portals.entry.ripples[0].fill.dur).toBe('16s')
-    expect(scene.portals.entry.ripples[0].opacity.calcMode).toBe('spline')
+    const firstRipple = itemAt(scene.portals.entry.ripples, 0)
+    expect(firstRipple.fill.dur).toBe('16s')
+    expect(firstRipple.opacity.calcMode).toBe('spline')
     expect(scene.portals.entry.particles).toHaveLength(8)
-    expect(scene.portals.entry.particles[0].motion.dur).toBe('16s')
-    expect(scene.portals.entry.particles[0].opacity.dur).toBe('16s')
-    expect(scene.portals.entry.particles[0].opacity.calcMode).toBe('spline')
+    const firstParticle = itemAt(scene.portals.entry.particles, 0)
+    expect(firstParticle.motion.dur).toBe('16s')
+    expect(firstParticle.opacity.dur).toBe('16s')
+    expect(firstParticle.opacity.calcMode).toBe('spline')
 
     // Inside-out opening and outside-in closing on exit portal (closing starts at 0.9640 after EASE_IN crossing).
     expect(scene.portals.exit.coreScale.keyTimes).toBe('0.0000;0.8008;0.8316;0.9762;0.9980;1.0000')
@@ -96,9 +99,10 @@ describe('goblinScene', () => {
     expect(scene.portals.exit.particles).toHaveLength(8)
     expect(scene.portals.beckon).toBeUndefined()
 
-    const topGlowRect = scene.portals.entry.rects[0]
+    const topGlowRect = itemAt(scene.portals.entry.rects, 0)
     expect(scene.portals.entry.y + topGlowRect.y).toBe(3)
-    const baseCoreRect = scene.portals.entry.coreRects[scene.portals.entry.coreRects.length - 1]
+    const { coreRects } = scene.portals.entry
+    const baseCoreRect = itemAt(coreRects, coreRects.length - 1)
     expect(scene.portals.entry.y + baseCoreRect.y + baseCoreRect.height).toBe(54)
   })
 
@@ -126,8 +130,7 @@ describe('goblinScene', () => {
     expect(scene.laptop.lidSwing.values).toBe('1 0;1 0;1 1;1 1;1 0;1 0')
 
     expect(scene.typingHands.hands).toHaveLength(2)
-    expect(scene.typingHands.hands[0].tap.begin).toBe('0.0s')
-    expect(scene.typingHands.hands[1].tap.begin).toBe('0.14s')
+    expect(scene.typingHands.hands.map((hand) => hand.tap.begin)).toEqual(['0.0s', '0.14s'])
 
     expect(scene.glyphs.items.map((item) => item.text)).toEqual(['{}', '</>', ';'])
     expect(scene.glyphs.items.map((item) => item.x)).toEqual([60, 72, 84])
@@ -169,8 +172,6 @@ describe('goblinScene', () => {
     expect(lost.travel.values.split(';')).toHaveLength(11)
 
     const bounceTimes = lost.body.bounce.keyTimes.split(';').map(Number)
-    for (let i = 1; i < bounceTimes.length; i += 1) {
-      expect(bounceTimes[i]).toBeGreaterThanOrEqual(bounceTimes[i - 1])
-    }
+    expect(bounceTimes).toEqual([...bounceTimes].sort((a, b) => a - b))
   })
 })

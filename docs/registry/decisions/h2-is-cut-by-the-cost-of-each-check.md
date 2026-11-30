@@ -23,8 +23,8 @@ Las cifras son las del frente que H2 responde,
    que el código: la opción no se activa para una mitad.
 3. **H2.3 — Lint con información de tipos.** Da al lint el servicio de proyectos de
    TypeScript y activa las reglas que el dueño elija con las cifras del frente: el
-   preset strictTypeChecked entero (269 hallazgos, 197 de estilo) o las que cazan
-   fallos (30 hallazgos) más switch-exhaustiveness-check. El agente recomienda lo
+   preset strictTypeChecked entero (unos 270 hallazgos, tres cuartas partes de
+   estilo) o las que cazan fallos (30 hallazgos) más switch-exhaustiveness-check. El agente recomienda lo
    segundo. La parte deja en `frontend/eslint.config.test.ts` el caso que hace
    saltar cada regla nueva y vuelve a medir la referencia de `lint` en `gates.txt`.
 
@@ -50,7 +50,7 @@ entero) da por innecesarias las guardas que H2.2 añade.
   encuentra hoy un fallo que vea un visitante; lo que gana es que el compilador y
   el lint exijan lo que ahora sostienen la lógica y los tests, a cambio de tocar
   código probado en unos 105 hallazgos (3, 72 y 30).
-- **Medir H2.3 podía cambiar el corte.** Se midió antes de confirmarlo: 269
+- **Medir H2.3 podía cambiar el corte.** Se midió antes de confirmarlo: unos 270
   hallazgos con el preset entero. No cambia el corte, pero sí lo que H2.3 decide.
 
 **Lo que se mantiene:** H2.1 es pequeña y no bloquea a las demás, así que cuesta

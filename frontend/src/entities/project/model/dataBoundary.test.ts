@@ -1,6 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import { PROJECT_LINK_KINDS, toProjectLinkKind } from './projectLinks'
-import { PROJECT_TYPES, toProjectType } from './types'
+import { PROJECT_TYPES, toProjectImages, toProjectType, type ProjectImage } from './types'
+
+describe('toProjectImages', () => {
+  const image = (base: string): ProjectImage => ({ base, fullWidth: 800, altEn: base, altEs: base })
+
+  it('keeps every image in order, the cover first', () => {
+    const images = [image('/images/projects/demo/1-cover'), image('/images/projects/demo/2-detail')]
+    expect(toProjectImages(images, 'demo')).toEqual(images)
+  })
+
+  it('rejects a project without images, naming it', () => {
+    expect(() => toProjectImages([], 'demo')).toThrow('Project without images in the project data: demo')
+  })
+})
 
 describe('toProjectType', () => {
   it.each(PROJECT_TYPES)('accepts the known type %s', (type) => {

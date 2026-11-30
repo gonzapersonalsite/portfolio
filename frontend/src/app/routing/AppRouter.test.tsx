@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { Link, MemoryRouter, Outlet } from 'react-router-dom'
 import { i18n } from '@/shared/config'
 import { ErrorBoundary } from '@/shared/ui'
+import { itemAt } from '@/shared/lib'
 import AppRouter from './AppRouter'
 
 vi.mock('../layouts', () => ({
@@ -47,7 +48,7 @@ describe('AppRouter page prefetch', () => {
     )
     expect(await screen.findByRole('heading', { name: 'Home page' })).toBeTruthy()
 
-    act(() => requestIdleCallback.mock.calls[0][0]({ didTimeout: false, timeRemaining: () => 50 }))
+    act(() => itemAt(requestIdleCallback.mock.calls, 0)[0]({ didTimeout: false, timeRemaining: () => 50 }))
 
     await waitFor(() =>
       expect(warning).toHaveBeenCalledWith({

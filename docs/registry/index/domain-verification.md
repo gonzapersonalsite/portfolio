@@ -1,14 +1,14 @@
 # Puertas, pruebas, herramientas y su medición (índice)
 
 GENERADO por tools/board desde `docs/registry/decisions/` y `docs/registry/lessons/`. No editar a mano: se reescribe.
-board-fingerprint:9fc3ef958e6d8c26 — su contenido cambió por última vez el 2026-11-30.
+board-fingerprint:3884efb6ebd562fc — su contenido cambió por última vez el 2026-11-30.
 
 Cada decisión y cada lección del dominio `verification`, por identidad; todas rigen hoy. Antes de tocar este
 sistema se consulta esta página. El índice principal es `docs/registry/DECISIONS.md`.
 
 ## ABIERTAS (1)
 
-- `#typing-does-not-check-indexed-access-or-type-aware-lint` — El tipado aún no comprueba el acceso indexado ni el lint con información de tipos (OPEN 2026-11-30) · H2
+- `#typing-does-not-check-indexed-access-or-type-aware-lint` — El lint aún no usa información de tipos (OPEN 2026-11-30) · H2
 
 ## CONFIRMADAS (3)
 

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { itemAt } from '../../src/shared/lib/itemAt'
 
 interface HeaderRule {
   source: string
@@ -26,7 +27,7 @@ const cspHashOf = (script: string): string =>
   `'sha256-${createHash('sha256').update(script.replace(/\r\n?/g, '\n'), 'utf8').digest('base64')}'`
 
 // Classic inline scripts run and need a CSP hash; JSON-LD blocks are data and never run.
-const inlineScripts = [...indexHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1])
+const inlineScripts = [...indexHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => itemAt(match, 1))
 
 // Files of public/ that index.html names by root-relative path.
 const iconLinks = [...indexHtml.matchAll(/<link rel="(?:icon|apple-touch-icon)" href="([^"]+)"/g)].map(

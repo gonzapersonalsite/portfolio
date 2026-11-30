@@ -65,7 +65,6 @@ describe('static project content', () => {
 
   it('keeps each image in the project folder, numbered by its gallery position', () => {
     for (const project of projects) {
-      expect(project.images.length, `no images: ${project.id}`).toBeGreaterThan(0)
       project.images.forEach((image, index) => {
         const position = String(index).padStart(2, '0')
         expect(image.base, project.id).toMatch(new RegExp(`^/images/projects/${project.id}/${position}-[\\w-]+$`))

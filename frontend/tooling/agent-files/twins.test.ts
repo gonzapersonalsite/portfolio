@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { itemAt } from '../../src/shared/lib/itemAt'
 import { TWIN_LABELS } from './labels'
 import { ROUTES, twinPathOf } from './routes'
 import { buildTwin } from './twins'
@@ -40,7 +41,8 @@ describe('buildTwin', () => {
   })
 
   it('lists the same core competencies as the About page: development skills only', () => {
-    const competencies = buildTwin('about', 'en').split('## Core Competencies\n\n')[1].split('\n\n')[0]
+    const afterHeading = itemAt(buildTwin('about', 'en').split('## Core Competencies\n\n'), 1)
+    const competencies = itemAt(afterHeading.split('\n\n'), 0)
 
     expect(competencies).toContain('- React')
     expect(competencies).toContain('- Flutter')
@@ -122,11 +124,11 @@ describe('buildTwin', () => {
   it('never skips a heading level', () => {
     for (const route of ROUTES) {
       for (const locale of ['en', 'es'] as const) {
-        const levels = [...buildTwin(route.id, locale).matchAll(/^(#+) /gm)].map((match) => match[1].length)
+        const levels = [...buildTwin(route.id, locale).matchAll(/^(#+) /gm)].map((match) => itemAt(match, 1).length)
 
         expect(levels[0], `${route.id} ${locale}`).toBe(1)
         levels.slice(1).forEach((level, index) => {
-          expect(level - levels[index], `${route.id} ${locale}`).toBeLessThanOrEqual(1)
+          expect(level - itemAt(levels, index), `${route.id} ${locale}`).toBeLessThanOrEqual(1)
         })
       }
     }

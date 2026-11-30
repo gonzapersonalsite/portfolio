@@ -2,6 +2,7 @@ import { getProfile } from '../../src/entities/profile/api/profileApi.ts'
 import { getAllProjects } from '../../src/entities/project/api/projectApi.ts'
 import { projectCoverSources } from '../../src/entities/project/model/projectImages.ts'
 import { APP_ROUTES, localizedPath, markdownTwinPath, type RouteId } from '../../src/shared/config/routes.ts'
+import { itemAt } from '../../src/shared/lib/itemAt.ts'
 
 export { absoluteUrl } from '../../src/shared/config/site.ts'
 export { localizedPath }
@@ -112,7 +113,7 @@ const SHELLS: Record<RouteId, RouteShell> = {
       },
     },
     // ProjectsPage renders the first card with priority.
-    lcpImage: () => projectCoverSources(getAllProjects()[0]),
+    lcpImage: () => projectCoverSources(itemAt(getAllProjects(), 0)),
   },
   contact: {
     meta: {
@@ -139,7 +140,7 @@ export const ROUTES: readonly RouteSpec[] = APP_ROUTES.map(({ id, path }) => ({
   ...SHELLS[id],
 }))
 
-export const HOME_ROUTE: RouteSpec = ROUTES[0]
+export const HOME_ROUTE: RouteSpec = itemAt(ROUTES, 0)
 
 export const htmlFileOf = (route: RouteSpec, locale: Locale = 'es'): string => {
   const path = localizedPath(route.path, locale)

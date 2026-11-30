@@ -1,4 +1,5 @@
 export { getLocalizedText } from './getLocalizedText'
+export { itemAt } from './itemAt'
 export { formatMonthYear, formatPeriod } from './localeFormat'
 export type { NotificationSeverity, ShowNotification } from './notification'
 export { normalizeRichText, parseBulletLine } from './richText'

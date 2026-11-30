@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type emailjs from '@emailjs/browser'
+import { itemAt } from '@/shared/lib'
 import { ContactNotConfiguredError, ContactTimeoutError, sendContactMessage } from './contactApi'
 
 const mockedSend = vi.fn<typeof emailjs.send>()
@@ -49,7 +50,7 @@ describe('sendContactMessage', () => {
 
     await sendContactMessage(message)
 
-    const [serviceId, templateId, params, options] = mockedSend.mock.calls[0]
+    const [serviceId, templateId, params, options] = itemAt(mockedSend.mock.calls, 0)
     expect([serviceId, templateId]).toEqual(['service_test', 'template_test'])
     expect(params).toMatchObject(message)
     expect(String(params?.time)).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/)

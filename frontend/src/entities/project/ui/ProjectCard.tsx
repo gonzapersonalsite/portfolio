@@ -20,9 +20,9 @@ import {
 } from '@/shared/ui'
 import { PROJECT_LINK_KINDS, isPrimaryLink, type ProjectLinkKind } from '../model/projectLinks'
 import { PROJECT_COVER_RATIO, projectCoverSources, projectImageUrl } from '../model/projectImages'
-import type { Project } from '../model/types'
+import type { Project, ProjectImage } from '../model/types'
 import { splitDescription } from '../lib/splitDescription'
-import ProjectGallery, { type GallerySlide } from './ProjectGallery'
+import ProjectGallery, { type GallerySlide, type GallerySlides } from './ProjectGallery'
 import './ProjectCard.css'
 
 const LINK_ICONS: Record<ProjectLinkKind, React.ReactElement> = {
@@ -69,26 +69,23 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
   const description = getLocalizedText(language, project.descriptionEn, project.descriptionEs)
   const { lead, rest } = splitDescription(description)
   const architectureSpecs = language === 'en' ? project.architectureEn : project.architectureEs
-  const cover = project.images[0]
-  const coverSources = cover ? projectCoverSources(project) : { src: undefined, srcSet: undefined, sizes: undefined }
-  const coverAlt = cover ? getLocalizedText(language, cover.altEn, cover.altEs) : title
+  const [cover] = project.images
+  const coverSources = projectCoverSources(project)
+  const coverAlt = getLocalizedText(language, cover.altEn, cover.altEs)
   const orderIndex = String(project.order).padStart(2, '0')
   const HeadingTag = titleComponent
 
-  const slides: GallerySlide[] = useMemo(
-    () =>
-      project.images.map((image) => ({
-        src: projectImageUrl(image, 'full'),
-        thumbSrc: projectImageUrl(image, 'thumb'),
-        alt: getLocalizedText(language, image.altEn, image.altEs),
-      })),
-    [project.images, language],
-  )
+  const slides: GallerySlides = useMemo(() => {
+    const toSlide = (image: ProjectImage): GallerySlide => ({
+      src: projectImageUrl(image, 'full'),
+      thumbSrc: projectImageUrl(image, 'thumb'),
+      alt: getLocalizedText(language, image.altEn, image.altEs),
+    })
+    const [first, ...rest] = project.images
+    return [toSlide(first), ...rest.map(toSlide)]
+  }, [project.images, language])
 
-  const openGallery = () => {
-    if (slides.length === 0) return
-    setGalleryOpen(true)
-  }
+  const openGallery = () => setGalleryOpen(true)
 
   return (
     <article
@@ -180,12 +177,10 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                   <EyeIcon />
                 </span>
               </div>
-              {project.images.length > 0 ? (
-                <span className="project-card__gallery-badge wb-no-print" aria-hidden="true">
-                  <GalleryIcon className="project-card__gallery-icon" />
-                  <span>{project.images.length}</span>
-                </span>
-              ) : null}
+              <span className="project-card__gallery-badge wb-no-print" aria-hidden="true">
+                <GalleryIcon className="project-card__gallery-icon" />
+                <span>{project.images.length}</span>
+              </span>
             </button>
           ) : (
             <div className="project-card__specs">

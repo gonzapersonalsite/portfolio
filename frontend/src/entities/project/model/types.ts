@@ -21,6 +21,16 @@ export interface ProjectImage {
   altEs: string
 }
 
+// The first image is the card's cover, so a project carries at least one.
+export type ProjectImages = [ProjectImage, ...ProjectImage[]]
+
+// The JSON types the images as a plain list; this narrows it at the data boundary.
+export const toProjectImages = (images: ProjectImage[], projectId: string): ProjectImages => {
+  const [cover, ...rest] = images
+  if (cover === undefined) throw new Error(`Project without images in the project data: ${projectId}`)
+  return [cover, ...rest]
+}
+
 export interface ProjectArchitectureSpec {
   label: string
   detail: string
@@ -35,7 +45,7 @@ export interface Project {
   architectureEn: ProjectArchitectureSpec[]
   architectureEs: ProjectArchitectureSpec[]
   technologies: string[]
-  images: ProjectImage[]
+  images: ProjectImages
   links: ProjectLink[]
   type: ProjectType
   featured: boolean

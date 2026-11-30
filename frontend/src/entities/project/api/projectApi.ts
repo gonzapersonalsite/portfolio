@@ -1,10 +1,11 @@
 import projectsData from './data.json' with { type: 'json' }
 import { toProjectLinkKind } from '../model/projectLinks.ts'
-import { toProjectType, type Project } from '../model/types.ts'
+import { toProjectImages, toProjectType, type Project } from '../model/types.ts'
 
 const projects: Project[] = projectsData.map((project) => ({
   ...project,
   type: toProjectType(project.type),
+  images: toProjectImages(project.images, project.id),
   links: project.links.map((link) => ({ ...link, kind: toProjectLinkKind(link.kind) })),
 }))
 

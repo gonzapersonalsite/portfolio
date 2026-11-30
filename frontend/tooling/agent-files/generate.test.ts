@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { itemAt } from '../../src/shared/lib/itemAt'
 import { buildAgentFiles } from './generate'
 import { absoluteUrl, LOCALES, localizedPath, ROUTES, twinPathOf } from './routes'
 
@@ -27,7 +28,7 @@ describe('buildAgentFiles', () => {
 
     for (const file of files) {
       for (const match of file.source.matchAll(LINK_PATTERN)) {
-        const target = match[1]
+        const target = itemAt(match, 1)
         if (target.startsWith('http://') || target.startsWith('https://') || target.startsWith('mailto:')) {
           continue
         }

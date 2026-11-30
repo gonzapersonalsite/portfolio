@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { THEME_BACKGROUNDS } from '@/shared/config'
+import { itemAt } from '@/shared/lib'
 
 const stylesheet = readFileSync(resolve(import.meta.dirname, 'tokens.css'), 'utf8')
 
@@ -11,7 +12,7 @@ const tokensOf = (selector: string): Record<string, string> => {
   if (start === -1) throw new Error(`tokens.css has no rule for ${selector}`)
   const body = stylesheet.slice(start, stylesheet.indexOf('}', start))
   return Object.fromEntries(
-    [...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]),
+    [...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((match) => [itemAt(match, 1), itemAt(match, 2).trim()]),
   )
 }
 

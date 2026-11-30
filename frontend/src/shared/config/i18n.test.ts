@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { itemAt } from '@/shared/lib'
 import i18n from './i18n'
 
 const LOCALES = ['en', 'es'] as const
@@ -28,7 +29,7 @@ describe('i18n resources', () => {
 
   it('define every static key the code translates, so no call needs an inline default', () => {
     const usedKeys = new Set(
-      Object.values(sources).flatMap((source) => [...source.matchAll(KEY_PATTERN)].map((match) => match[1])),
+      Object.values(sources).flatMap((source) => [...source.matchAll(KEY_PATTERN)].map((match) => itemAt(match, 1))),
     )
 
     expect(usedKeys.size).toBeGreaterThan(0)

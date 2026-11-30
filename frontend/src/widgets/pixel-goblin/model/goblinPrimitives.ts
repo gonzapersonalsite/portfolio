@@ -1,4 +1,5 @@
 import type { ColorMode } from '@/shared/config'
+import { itemAt } from '@/shared/lib'
 
 export const GOBLIN_PIXEL_UNIT = 3
 export const GOBLIN_LOOP_SECONDS = 16
@@ -302,30 +303,35 @@ export const beatMotion = (
   pattern: readonly number[],
   loopSeconds = GOBLIN_LOOP_SECONDS,
 ): TimelineSpec => {
-  const values = ['0 0']
-  const times = [0]
+  const values: string[] = []
+  const times: number[] = []
+  let lastValue = '0 0'
+  let lastTime = 0
+  const addKey = (value: string, time: number) => {
+    values.push(value)
+    times.push(time)
+    lastValue = value
+    lastTime = time
+  }
+  addKey('0 0', 0)
   for (const [start, end, beatSeconds] of windows) {
-    if (start > times[times.length - 1]) {
-      values.push('0 0')
-      times.push(start)
+    if (start > lastTime) {
+      addKey('0 0', start)
     }
     const step = beatSeconds / loopSeconds
     let t = start
     let k = 0
     while (t + step <= end) {
       t += step
-      values.push(`0 ${pattern[k % pattern.length] * U}`)
-      times.push(t)
+      addKey(`0 ${itemAt(pattern, k % pattern.length) * U}`, t)
       k += 1
     }
-    if (values[values.length - 1] !== '0 0') {
-      values.push('0 0')
-      times.push(Math.min(t + step / 2, end))
+    if (lastValue !== '0 0') {
+      addKey('0 0', Math.min(t + step / 2, end))
     }
   }
-  if (times[times.length - 1] < 1) {
-    values.push('0 0')
-    times.push(1)
+  if (lastTime < 1) {
+    addKey('0 0', 1)
   }
   return onTimeline(values, times, undefined, loopSeconds)
 }
@@ -342,13 +348,14 @@ export const buildBodyPixels = (t: GoblinPalette): readonly PixelRect[] => {
     const row = half + [...half].reverse().join('')
     let x = 0
     while (x < row.length) {
-      const char = row[x]
+      const char = row.charAt(x)
       let run = 1
-      while (x + run < row.length && row[x + run] === char) {
+      while (x + run < row.length && row.charAt(x + run) === char) {
         run += 1
       }
-      if (char in colors) {
-        parts.push(px(x, y, run, 1, colors[char]))
+      const color = colors[char]
+      if (color !== undefined) {
+        parts.push(px(x, y, run, 1, color))
       }
       x += run
     }

@@ -13,8 +13,7 @@ const parseAspectDimensions = (aspectRatio: string): { readonly width?: number; 
 }
 
 export interface ImageWithFallbackProps extends Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'src'> {
-  // An absent source shows the fallback, so a caller may pass a source it does not have.
-  readonly src?: string | undefined
+  readonly src?: string
   readonly alt: string
   readonly type: 'project' | 'profile'
   readonly aspectRatio: string

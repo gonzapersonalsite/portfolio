@@ -5,6 +5,7 @@ import { getProfile } from '../../src/entities/profile/api/profileApi'
 import { getAllProjects } from '../../src/entities/project/api/projectApi'
 import { projectCoverSources } from '../../src/entities/project/model/projectImages'
 import { getCoreSkills } from '../../src/entities/skill/api/skillApi'
+import { itemAt } from '../../src/shared/lib/itemAt'
 import { absoluteUrl, HOME_ROUTE, LOCALES, localizedPath, ROUTES, type RouteSpec } from './routes'
 import { buildNotFoundPage, buildRouteShell } from './shell'
 
@@ -18,10 +19,10 @@ const routeOf = (id: RouteSpec['id']): RouteSpec => {
 }
 
 const metaContent = (html: string, attribute: 'name' | 'property', name: string): string[] =>
-  [...html.matchAll(new RegExp(`<meta ${attribute}="${name}" content="([^"]*)"`, 'g'))].map((match) => match[1])
+  [...html.matchAll(new RegExp(`<meta ${attribute}="${name}" content="([^"]*)"`, 'g'))].map((match) => itemAt(match, 1))
 
 const noScriptContent = (html: string): string =>
-  [...html.matchAll(/<noscript>([\s\S]*?)<\/noscript>/g)].map((match) => match[1]).join('\n')
+  [...html.matchAll(/<noscript>([\s\S]*?)<\/noscript>/g)].map((match) => itemAt(match, 1)).join('\n')
 
 const jpegSize = (source: Buffer): { width: number; height: number } => {
   if (source[0] !== 0xff || source[1] !== 0xd8) {
@@ -32,7 +33,7 @@ const jpegSize = (source: Buffer): { width: number; height: number } => {
   while (offset < source.length) {
     while (source[offset] === 0xff) offset += 1
 
-    const marker = source[offset]
+    const marker = source.readUInt8(offset)
     offset += 1
 
     if (marker === 0xd9 || marker === 0xda) {
@@ -164,7 +165,7 @@ describe('buildRouteShell', () => {
 
   it('declares_the_real_width_and_height_of_the_social_image_when_the_shell_is_built', () => {
     const shell = buildRouteShell(INDEX_HTML, HOME_ROUTE)
-    const [imagePath] = metaContent(shell, 'property', 'og:image')
+    const imagePath = itemAt(metaContent(shell, 'property', 'og:image'), 0)
     const image = readFileSync(resolve(import.meta.dirname, '../../public', `.${new URL(imagePath).pathname}`))
     const size = jpegSize(image)
 
@@ -229,7 +230,7 @@ describe('buildRouteShell', () => {
   })
 
   it('preloads the first project cover on /projects with the sources its <img> uses', () => {
-    const cover = projectCoverSources(getAllProjects()[0])
+    const cover = projectCoverSources(itemAt(getAllProjects(), 0))
 
     expect(cover.srcSet).toMatch(/ 800w, .+-full\.webp \d+w$/)
     expect(buildRouteShell(INDEX_HTML, routeOf('projects'))).toContain(

@@ -4,7 +4,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { i18n } from '@/shared/config'
 import ProjectGallery, { type GallerySlide } from './ProjectGallery'
 
-const slides: GallerySlide[] = [
+const slides: readonly [GallerySlide, GallerySlide] = [
   { src: '/images/first-full.webp', thumbSrc: '/images/first-thumb.webp', alt: 'First screenshot' },
   { src: '/images/second-full.webp', thumbSrc: '/images/second-thumb.webp', alt: 'Second screenshot' },
 ]

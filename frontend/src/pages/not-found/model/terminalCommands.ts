@@ -72,9 +72,11 @@ export const resolveTerminalCommand = (rawInput: string): TerminalCommandResult 
     return { kind: 'noop' }
   }
 
-  const tokens = trimmed.split(/\s+/)
-  const cmd = tokens[0].toLowerCase()
-  const rest = trimmed.slice(tokens[0].length).trim()
+  const firstSpace = trimmed.search(/\s/)
+  const singleWord = firstSpace === -1
+  const head = singleWord ? trimmed : trimmed.slice(0, firstSpace)
+  const cmd = head.toLowerCase()
+  const rest = singleWord ? '' : trimmed.slice(firstSpace).trim()
 
   if (cmd === 'clear' || cmd === 'cls' || cmd === 'reset') {
     return { kind: 'clear' }
@@ -111,14 +113,14 @@ export const resolveTerminalCommand = (rawInput: string): TerminalCommandResult 
 
   const directAliasTarget = normalizeCdTarget(trimmed)
   const directRoute = DIRECT_ROUTE_ALIASES[directAliasTarget]
-  if (directRoute && tokens.length === 1) {
+  if (directRoute && singleWord) {
     return { kind: 'navigate', routePath: directRoute }
   }
 
   return {
     kind: 'output',
     outputType: 'unknown',
-    detail: tokens[0],
+    detail: head,
   }
 }
 

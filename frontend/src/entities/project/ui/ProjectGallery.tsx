@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { itemAt } from '@/shared/lib'
 import { fitSize, type Size } from '../lib/fitSize'
 import './ProjectGallery.css'
 
@@ -9,9 +10,12 @@ export interface GallerySlide {
   alt: string
 }
 
+// The gallery opens on its first slide, so it has at least one.
+export type GallerySlides = readonly [GallerySlide, ...GallerySlide[]]
+
 interface ProjectGalleryProps {
   title: string
-  slides: GallerySlide[]
+  slides: GallerySlides
   onClose: () => void
 }
 
@@ -85,7 +89,8 @@ const ProjectGallery: React.FC<ProjectGalleryProps> = ({ title, slides, onClose 
   const touchStart = useRef<{ x: number; y: number } | null>(null)
 
   const total = slides.length
-  const slide = slides[currentIndex]
+  // A thumbnail or a step modulo the total sets the index, so it always holds a slide.
+  const slide = itemAt(slides, currentIndex)
   const currentImage = imageState.src === slide.src && imageState.attempt === attempt
   const imageStatus = currentImage ? imageState.status : 'loading'
   const imageStatusLabel = t(
@@ -198,7 +203,7 @@ const ProjectGallery: React.FC<ProjectGalleryProps> = ({ title, slides, onClose 
         moveFocusFromRetry()
         setCurrentIndex(index)
         setAttempt(0)
-        setImageState({ src: slides[index].src, attempt: 0, status: 'loading' })
+        setImageState({ src: itemAt(slides, index).src, attempt: 0, status: 'loading' })
       }
       setZoomLevel(1)
     },

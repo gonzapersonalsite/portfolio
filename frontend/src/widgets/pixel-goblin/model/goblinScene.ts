@@ -88,7 +88,7 @@ const RUN = [0.89, 0.97] as const
 const STEP_SECONDS = 0.08
 const TAP_SECONDS = 0.14
 
-const GAIT_WINDOWS: readonly (readonly [number, number, number])[] = [
+const GAIT_WINDOWS: readonly [readonly [number, number, number], readonly [number, number, number]] = [
   [0, WALK_END, STEP_SECONDS],
   [RUN[0], RUN[1], STEP_SECONDS],
 ]

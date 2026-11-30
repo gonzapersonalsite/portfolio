@@ -1,6 +1,7 @@
 import { getProfile } from '../../src/entities/profile/api/profileApi.ts'
 import { getCoreSkills } from '../../src/entities/skill/api/skillApi.ts'
 import { getAllSpokenLanguages } from '../../src/entities/spoken-language/api/languageApi.ts'
+import { itemAt } from '../../src/shared/lib/itemAt.ts'
 import {
   absoluteUrl,
   HOME_ROUTE,
@@ -151,7 +152,9 @@ const updateMeta = (
     throw new Error(`agent-files: expected exactly one meta ${name}, found ${matches.length}`)
   }
 
-  const [tag, content] = matches[0]
+  const match = itemAt(matches, 0)
+  const tag = match[0]
+  const content = itemAt(match, 1)
   return html.replace(tag, () => `<meta ${attribute}="${name}" content="${escapeHtml(update(content))}" />`)
 }
 

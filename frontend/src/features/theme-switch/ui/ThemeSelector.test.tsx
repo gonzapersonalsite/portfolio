@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { ThemeProvider, ThemeSelector } from '@/features/theme-switch'
 import { i18n } from '@/shared/config'
+import { itemAt } from '@/shared/lib'
 
 const renderSelector = () =>
   render(
@@ -104,7 +105,7 @@ describe('ThemeSelector', () => {
       window.localStorage.setItem('animationsPaused', saved)
       renderSelector()
 
-      const animations = screen.getAllByRole('button')[1]
+      const animations = itemAt(screen.getAllByRole('button'), 1)
       const visible = animations.textContent?.trim().toLowerCase() ?? ''
       expect(visible.length).toBeGreaterThan(0)
       expect(animations.getAttribute('aria-label')?.toLowerCase()).toContain(visible)

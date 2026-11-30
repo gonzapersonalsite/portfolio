@@ -87,7 +87,9 @@ describe('ProjectCard', () => {
     expect(previewBtn.getAttribute('aria-pressed')).toBe('false')
     expect(archBtn.getAttribute('aria-pressed')).toBe('true')
     expect(screen.getByText('Architecture Breakdown')).toBeTruthy()
-    expect(screen.getByText(kanban.architectureEn[0].label)).toBeTruthy()
-    expect(screen.getByText(kanban.architectureEn[0].detail)).toBeTruthy()
+    const [firstSpec] = kanban.architectureEn
+    if (!firstSpec) throw new Error('expected a project with an architecture breakdown')
+    expect(screen.getByText(firstSpec.label)).toBeTruthy()
+    expect(screen.getByText(firstSpec.detail)).toBeTruthy()
   })
 })

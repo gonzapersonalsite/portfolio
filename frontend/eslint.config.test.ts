@@ -3,19 +3,30 @@ import { lstatSync, mkdtempSync, readFileSync, rmdirSync, symlinkSync, unlinkSyn
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ESLint, type Linter } from 'eslint'
+import tseslint from 'typescript-eslint'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { itemAt } from './src/shared/lib/itemAt.ts'
 
 // Each architecture rule of eslint.config.js, seen firing on the smallest file
 // that breaks it, and seen silent on files that keep to it: relaxing a rule
 // turns its case red here, not only in a review.
-const eslint = new ESLint({ cwd: import.meta.dirname })
+//
+// Those files do not exist, and TypeScript's project service only types files that do, so the
+// architecture cases run without type information and without the rules that need it, which
+// none of them is about. The type-aware rules have their own cases, on a real file.
+const architectureLinter = (cwd: string) => new ESLint({ cwd, overrideConfig: tseslint.configs.disableTypeChecked })
+const eslint = architectureLinter(import.meta.dirname)
+const typedEslint = new ESLint({ cwd: import.meta.dirname })
+// A file of tsconfig.app.json: the project service types the code it is given at that path, and the disk is not read.
+const TYPED_PROBE = 'src/shared/lib/itemAt.ts'
 
-// The first lint loads eslint.config.js, its plugins and the parser: a cold start of
-// seconds that would otherwise count against the first case's 5 s timeout.
+// The first lint loads eslint.config.js, its plugins and the parser, and the first typed one
+// starts the project service: cold starts of seconds that would otherwise count against the
+// first case's 5 s timeout.
 beforeAll(async () => {
   await eslint.lintText('', { filePath: 'src/app/warmup.ts' })
-}, 30_000)
+  await typedEslint.lintText('', { filePath: TYPED_PROBE })
+}, 60_000)
 
 async function lint(path: string, code: string): Promise<Linter.LintMessage[]> {
   const result = itemAt(await eslint.lintText(code, { filePath: path }), 0)
@@ -399,7 +410,7 @@ describe('the layers over what fsd-lint 1.2.1 does not read: re-exports and a dy
     const project = join(folder, 'project')
     try {
       symlinkSync(import.meta.dirname, project, 'junction')
-      const throughLink = new ESLint({ cwd: project })
+      const throughLink = architectureLinter(project)
       const result = itemAt(
         await throughLink.lintText("export * from '@/app/main'\n", { filePath: 'src/shared/lib/up.ts' }),
         0,
@@ -742,21 +753,77 @@ describe('a font size follows the text size the reader chose', () => {
   })
 })
 
+describe('the type-aware rules that catch faults', () => {
+  const typedReportsOn = async (code: string): Promise<Linter.LintMessage[]> =>
+    itemAt(await typedEslint.lintText(code, { filePath: TYPED_PROBE }), 0).messages
+
+  it.each([
+    ['await-thenable', 'awaiting a value that is not a promise', 'export const wait = async () => {\n  await 1\n}\n'],
+    [
+      'no-deprecated',
+      'a use of a deprecated declaration',
+      '/** @deprecated use current */\nexport const legacy = 1\nexport const current = legacy\n',
+    ],
+    ['no-floating-promises', 'a promise left unhandled', 'export const run = () => {\n  Promise.resolve(1)\n}\n'],
+    [
+      'no-misused-promises',
+      'a promise read as a condition',
+      'export const ready = async () => true\nexport const sign = () => (ready() ? 1 : 0)\n',
+    ],
+    [
+      'no-unsafe-argument',
+      'an any value passed on',
+      'const twice = (value: number) => value * 2\nexport const read = (text: string) => twice(JSON.parse(text))\n',
+    ],
+    [
+      'no-unsafe-assignment',
+      'an any value assigned',
+      'export const read = (text: string): unknown => {\n  const value: number = JSON.parse(text)\n  return value\n}\n',
+    ],
+    ['no-unsafe-call', 'an any value called', 'export const run = (text: string): unknown => JSON.parse(text)()\n'],
+    [
+      'no-unsafe-member-access',
+      'a member of an any value',
+      'export const size = (text: string): unknown => JSON.parse(text).size\n',
+    ],
+    ['no-unsafe-return', 'an any value returned', 'export const read = (text: string): number => JSON.parse(text)\n'],
+    [
+      'switch-exhaustiveness-check',
+      'a switch that misses a case',
+      "type Side = 'left' | 'right'\nexport const sign = (side: Side) => {\n  switch (side) {\n    case 'left':\n      return -1\n  }\n  return 0\n}\n",
+    ],
+  ])('%s rejects %s', async (rule, _case, code) => {
+    const errors = (await typedReportsOn(code)).filter((message) => message.severity === 2).map(ruleOf)
+
+    expect(errors).toContain(`@typescript-eslint/${rule}`)
+  })
+
+  it('stays silent on code that handles its promises and keeps any out', async () => {
+    const code =
+      "export const read = (text: string): unknown => JSON.parse(text)\nexport const run = () => {\n  void Promise.resolve(1)\n}\ntype Side = 'left' | 'right'\nexport const sign = (side: Side) => {\n  switch (side) {\n    case 'left':\n      return -1\n    case 'right':\n      return 1\n  }\n}\n"
+
+    expect((await typedReportsOn(code)).map(ruleOf)).toEqual([])
+  })
+})
+
 describe('exceptions live in the configuration', () => {
   it('does not let a comment switch a rule off, and warns about the comment', async () => {
     const code = "/* eslint-disable */\nimport { createPortal } from 'react-dom'\nexport const portal = createPortal\n"
 
     const messages = await lint('src/entities/project/model/portal.ts', code)
 
-    expect(messages).toContainEqual(expect.objectContaining({ ruleId: 'no-restricted-imports', severity: 2 }))
-    expect(messages).toContainEqual(
-      expect.objectContaining({ ruleId: null, severity: 1, message: expect.stringContaining("'noInlineConfig'") }),
+    expect(messages.map(({ ruleId, severity }) => [ruleId, severity])).toContainEqual(['no-restricted-imports', 2])
+    const commentWarnings = messages.filter(
+      ({ ruleId, severity, message }) => ruleId === null && severity === 1 && message.includes("'noInlineConfig'"),
     )
+    expect(commentWarnings.length).toBeGreaterThan(0)
   })
 
   it('counts a warning as an error in the lint script', () => {
-    const manifest = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
+    const manifest: unknown = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
+    // expect.stringContaining is typed any: held as unknown, it keeps the matcher without letting any spread.
+    const withoutWarnings: unknown = expect.stringContaining('--max-warnings=0')
 
-    expect(manifest.scripts.lint).toContain('--max-warnings=0')
+    expect(manifest).toHaveProperty(['scripts', 'lint'], withoutWarnings)
   })
 })

@@ -23,13 +23,13 @@ const Layout: React.FC = () => {
   useCanonicalLinks()
   return (
     <>
-      <button type="button" onClick={() => navigate('/projects')}>
+      <button type="button" onClick={() => void navigate('/projects')}>
         projects
       </button>
-      <button type="button" onClick={() => navigate('/en/projects')}>
+      <button type="button" onClick={() => void navigate('/en/projects')}>
         english projects
       </button>
-      <button type="button" onClick={() => navigate('/nowhere')}>
+      <button type="button" onClick={() => void navigate('/nowhere')}>
         nowhere
       </button>
     </>

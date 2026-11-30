@@ -24,7 +24,7 @@ const NotFoundPage: React.FC = () => {
 
   const { commandInput, history, initialBannerCleared, setCommandInput, executeCommand, handleInputKeyDown } =
     useTerminalSession((routePath) => {
-      navigate(localizedPath(routePath, language))
+      void navigate(localizedPath(routePath, language))
     })
 
   usePageMeta({
@@ -39,7 +39,7 @@ const NotFoundPage: React.FC = () => {
     el.scrollTop = el.scrollHeight
   }, [history.length, initialBannerCleared])
 
-  const handleFormSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleFormSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     executeCommand(commandInput)
   }

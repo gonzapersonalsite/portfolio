@@ -32,6 +32,21 @@ const LOGIC_SEGMENTS = 'src/**/{model,api,lib}/**'
 const TESTS = '**/*.test.{ts,tsx}'
 // Code src/ may not hold: every rule of this file reads .ts and .tsx files only.
 const OTHER_CODE = 'src/**/*.{js,jsx,mjs,cjs,mts,cts}'
+// The type-aware rules that catch faults, and only those: promises left unhandled, any values
+// that leak, deprecated APIs and switches that miss a case. The stylistic ones of the strict
+// presets stay out (#typing-does-not-check-indexed-access-or-type-aware-lint).
+const TYPE_AWARE_RULES = [
+  'await-thenable',
+  'no-deprecated',
+  'no-floating-promises',
+  'no-misused-promises',
+  'no-unsafe-argument',
+  'no-unsafe-assignment',
+  'no-unsafe-call',
+  'no-unsafe-member-access',
+  'no-unsafe-return',
+  'switch-exhaustiveness-check',
+]
 
 const NO_UI_IN_LOGIC =
   'model, api and lib hold logic: a component, its styles and what renders it live in the ui segment.'
@@ -99,7 +114,10 @@ export default defineConfig([
     languageOptions: {
       ecmaVersion: 2020,
       globals: globals.browser,
+      // TypeScript's project service gives the type-aware rules the types of tsconfig.app.json and tsconfig.node.json.
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
+    rules: Object.fromEntries(TYPE_AWARE_RULES.map((rule) => [`@typescript-eslint/${rule}`, 'error'])),
   },
   {
     files: [SOURCES],

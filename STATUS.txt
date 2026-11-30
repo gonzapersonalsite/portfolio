@@ -1,6 +1,6 @@
 ESTADO DEL PROYECTO
 GENERADO por tools/board desde el repositorio. No editar a mano: se reescribe.
-board-fingerprint:f4246cc736198b1c — su contenido cambió por última vez el 2026-11-30.
+board-fingerprint:78174008becc0bab — su contenido cambió por última vez el 2026-11-30.
 Esto es un resumen derivado. Manda el documento o el registro, no este fichero.
 ------------------------------------------------------------------------------
 PUERTAS      9 de 9 en verde (sin cambios desde 2026-11-26)
@@ -10,13 +10,12 @@ ORDEN H      H0 ✔ > H1 ✔ > H2 (en curso)
 EN CURSO — H2: Endurecer el tipado: acceso indexado, propiedades opcionales y lint con tipos
   H2.1   Propiedades opcionales exactas               HECHA
   H2.2   Acceso indexado comprobado                   HECHA
-  H2.3   Lint con información de tipos                PENDIENTE
+  H2.3   Lint con información de tipos                HECHA
 
-FRENTES ABIERTOS  1 vivos (4 registros salieron por docs/registry/retired.txt)
+FRENTES ABIERTOS  0 vivos (4 registros salieron por docs/registry/retired.txt)
   Cada frente es una decision abierta; la fase es la que su registro declara. La
   lista entera, en el indice de decisiones (seccion ABIERTAS).
-  DE LA FASE EN CURSO (1) — lo que arrastra de verdad:
-    · H2             El lint aún no usa información de tipos
+  DE LA FASE EN CURSO (0) — lo que arrastra de verdad:
   DEL RESTO, POR FASE (0): ninguno
   SIN FASE PENDIENTE (0) — su registro dice `none`, o solo nombra fases ya hechas:
 

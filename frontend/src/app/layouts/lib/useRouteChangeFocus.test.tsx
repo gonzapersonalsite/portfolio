@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
 import { MemoryRouter, useNavigate } from 'react-router-dom'
@@ -9,16 +9,16 @@ const Layout: React.FC = () => {
   useRouteChangeFocus('main')
   return (
     <>
-      <button type="button" onClick={() => navigate('/about')}>
+      <button type="button" onClick={() => void navigate('/about')}>
         about
       </button>
-      <button type="button" onClick={() => navigate('/about#main')}>
+      <button type="button" onClick={() => void navigate('/about#main')}>
         skip
       </button>
-      <button type="button" onClick={() => navigate('/en/about')}>
+      <button type="button" onClick={() => void navigate('/en/about')}>
         english
       </button>
-      <button type="button" onClick={() => navigate(-1)}>
+      <button type="button" onClick={() => void navigate(-1)}>
         back
       </button>
       <main id="main" tabIndex={-1}>
@@ -43,7 +43,7 @@ const press = (name: string) => {
 }
 
 describe('useRouteChangeFocus', () => {
-  let scrollTo: ReturnType<typeof vi.spyOn>
+  let scrollTo: MockInstance<typeof window.scrollTo>
 
   beforeEach(() => {
     scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})

@@ -478,7 +478,8 @@ const getInitialLanguage = (): Language =>
     browser: navigator.language,
   })
 
-i18n.use(initReactI18next).init({
+// The resources are inline, so init loads nothing: its promise has nothing left to wait for.
+void i18n.use(initReactI18next).init({
   resources,
   lng: getInitialLanguage(),
   supportedLngs: SUPPORTED_LANGUAGES,

@@ -50,12 +50,10 @@ describe('AppRouter page prefetch', () => {
 
     act(() => itemAt(requestIdleCallback.mock.calls, 0)[0]({ didTimeout: false, timeRemaining: () => 50 }))
 
+    // expect.any is typed any: held as unknown, it keeps the matcher without letting any spread.
+    const anError: unknown = expect.any(Error)
     await waitFor(() =>
-      expect(warning).toHaveBeenCalledWith({
-        event: 'page-prefetch-failed',
-        route: '/about',
-        error: expect.any(Error),
-      }),
+      expect(warning).toHaveBeenCalledWith({ event: 'page-prefetch-failed', route: '/about', error: anError }),
     )
     expect(screen.getByRole('heading', { name: 'Home page' })).toBeTruthy()
 

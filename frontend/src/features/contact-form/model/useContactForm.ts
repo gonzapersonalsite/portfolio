@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import type { ChangeEvent, FormEvent } from 'react'
+import type { ChangeEvent, SubmitEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getProfile } from '@/entities/profile'
 import type { ShowNotification } from '@/shared/lib'
@@ -65,7 +65,8 @@ export function useContactForm(showNotification: ShowNotification) {
     })
   }
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  // It never rejects: every failure of the send ends in a notification, so a caller may ignore the promise.
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (sendingRef.current) return
 

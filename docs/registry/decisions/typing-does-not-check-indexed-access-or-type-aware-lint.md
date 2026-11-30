@@ -1,34 +1,45 @@
 ---
-title: El lint aún no usa información de tipos
-state: open
+title: El lint usa información de tipos solo con las reglas que cazan fallos
+state: provisional
 date: 2026-11-30
 domain: verification
 phase: H2
+criterion: Se revisa con el dueño antes de cerrar H2; tras releer la refutación, la confirma o cambia la lista de reglas.
 ---
-**Nadie ha decidido qué reglas de lint con información de tipos debe exigir la
-puerta `lint`.** El compilador ya es estricto: `frontend/tsconfig.app.json` y
-`frontend/tsconfig.node.json` compilan con `strict`, sin locales ni parámetros sin
-usar, sin caídas entre casos de un `switch`, con exactOptionalPropertyTypes (que
-entró con H2.1) y con noUncheckedIndexedAccess (que entró con H2.2). ESLint, en
-cambio, aplica las reglas recomendadas de typescript-eslint, que no usan
-información de tipos.
+**La puerta `lint` exige, con información de tipos, las reglas de typescript-eslint
+que cazan fallos y ninguna de estilo:** await-thenable, no-deprecated,
+no-floating-promises, no-misused-promises, no-unsafe-argument, no-unsafe-assignment,
+no-unsafe-call, no-unsafe-member-access, no-unsafe-return y
+switch-exhaustiveness-check. La lista vive en `TYPE_AWARE_RULES`
+(`frontend/eslint.config.js`), y el servicio de proyectos de TypeScript le da los
+tipos de `frontend/tsconfig.app.json` y `frontend/tsconfig.node.json`. El dueño la
+eligió entre las dos opciones que le puso el agente; la otra era el preset
+strictTypeChecked entero, cuyas reglas de estilo darían más de doscientos
+hallazgos sin cazar ningún fallo. El compilador ya era estricto antes de esta
+parte: exactOptionalPropertyTypes entró con H2.1 y noUncheckedIndexedAccess con
+H2.2.
 
-Las reglas con tipos exigen dar al lint el servicio de proyectos de TypeScript. El
-preset strictTypeChecked añade 51 reglas y da 266 hallazgos (165 en el código, 101
-en los tests), de los que 203 son de dos reglas de estilo:
-restrict-template-expressions (128, sobre todo números dentro de una plantilla) y
-no-confusing-void-expression (75). Las que cazan fallos dan 30 (15 en el código):
-promesas sin esperar o pasadas donde se espera `void` (12), valores `any` que se
-cuelan (15, entre ellos `VITE_EMAILJS_SERVICE_ID` y sus dos hermanas en
-`frontend/src/features/contact-form/api/contactApi.ts`, que el tipo de Vite deja en
-`any`) y un tipo de React marcado obsoleto (3). Ningún preset recomendado, estricto
-ni de estilo incluye switch-exhaustiveness-check (solo el que activa todas las
-reglas), así que habría que activarla aparte; sobre los dos `switch` del código no
-da hallazgos. En el host, el lint pasa de unos 6 s a unos 10 s con el preset entero.
+Una promesa que nadie espera se marca con `void`, y donde no es evidente por qué no
+hay nada que esperar, un comentario lo dice. Un comparador de Vitest, que su tipo
+deja en `any`, se guarda como `unknown`.
 
-Lo recoge el tramo H2 de `docs/TOOLING.md`, que el dueño abrió para responderlo;
-el corte en partes, que propuso el agente y confirmó el dueño, está en
-`#h2-is-cut-by-the-cost-of-each-check`, y esta es la elección de su última parte.
-Endurecerlo cambia lo que exige la puerta `lint` y arreglar los hallazgos toca
-código probado; dejar una regla fuera es seguir confiando en los tests para lo que
-ella cazaría.
+## Refutación
+
+- **Hay reglas que cazan fallos y quedaron fuera sin motivo de coste.**
+  only-throw-error, no-base-to-string, no-for-in-array, no-array-delete,
+  prefer-promise-reject-errors, restrict-plus-operands, unbound-method y las de
+  tipos duplicados o redundantes dan cero hallazgos en este código: entrarían
+  gratis. no-implied-eval, no-misused-spread y no-unsafe-enum-comparison dan uno
+  cada una, y no-unnecessary-condition, doce (habría cazado las ramas inalcanzables
+  de `ProjectCard.tsx` que H2.2 quitó a mano).
+- **`void` no distingue un descuido de una decisión.** no-floating-promises lo
+  acepta siempre, así que un `void` puesto sin pensar esconde un rechazo real; lo
+  sostiene solo el comentario de al lado, y la revisión.
+- **El lint cuesta más.** La puerta pasa de una referencia de 3,3 s a 16,6 s, y el
+  test del lint tipa código en cada caso de estas reglas.
+
+**Lo que se mantiene:** la lista es la que el dueño eligió con las cifras delante,
+y ampliarla con las reglas de coste cero es añadir entradas a `TYPE_AWARE_RULES` y
+sus casos, sin tocar nada más; el agente lo propone al dueño antes de confirmar.
+Las de un hallazgo o más piden arreglar código, y no-unnecessary-condition choca a
+veces con guardas que el acceso indexado obliga a escribir.

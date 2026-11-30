@@ -20,7 +20,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ onShowNotification }) => {
   const messageErrorId = useId()
 
   return (
-    <form className="contact-form" onSubmit={handleSubmit} noValidate aria-busy={loading}>
+    <form className="contact-form" onSubmit={(event) => void handleSubmit(event)} noValidate aria-busy={loading}>
       <div className="contact-form__field">
         <label className="contact-form__label" htmlFor={nameId}>
           {t('contact.form.name')} *

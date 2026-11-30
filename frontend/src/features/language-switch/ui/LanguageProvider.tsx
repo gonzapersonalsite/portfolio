@@ -37,7 +37,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const basePath = route !== undefined ? route.path : pathname.replace(/^\/en(?=\/|$)/i, '') || '/'
       const nextPathname = localizedPath(basePath, next)
       if (nextPathname !== pathname) {
-        navigate(`${nextPathname}${search}${hash}`, { replace: true })
+        void navigate(`${nextPathname}${search}${hash}`, { replace: true })
       }
     },
     [pathname, search, hash, navigate],
@@ -59,7 +59,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const nextSearch = hasQueryLang ? (params.size > 0 ? `?${params.toString()}` : '') : search
 
     if (nextPathname !== pathname || nextSearch !== search) {
-      navigate(`${nextPathname}${nextSearch}${hash}`, { replace: true })
+      void navigate(`${nextPathname}${nextSearch}${hash}`, { replace: true })
     }
   }, [pathname, search, hash, language, navigate])
 

@@ -19,7 +19,9 @@ const stubSystemScheme = (scheme: 'light' | 'dark') => {
 }
 
 const runPrePaintScript = () => {
-  new Function(prePaintScript)()
+  // The Function constructor returns the untyped Function; the script takes no arguments and returns nothing.
+  const prePaint = new Function(prePaintScript) as () => void
+  prePaint()
 }
 
 const themeColor = () => document.querySelector('meta[name="theme-color"]')?.getAttribute('content')

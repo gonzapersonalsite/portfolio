@@ -37,8 +37,8 @@ y esa frontera es la regla dura 5 de `../AGENTS.md`.
   cazan los tests —el acceso por índice sin comprobar, la propiedad opcional
   confundida con un `undefined` explícito y los fallos que solo se ven con
   información de tipos—, sostenido por las puertas `typecheck` y `lint`. Qué
-  comprobaciones entran lo decide el dueño dentro del tramo; hasta entonces es
-  el frente abierto `#typing-does-not-check-indexed-access-or-type-aware-lint`.
+  reglas de lint entran lo eligió el dueño dentro del tramo, y queda provisional
+  hasta que lo confirme (`#typing-does-not-check-indexed-access-or-type-aware-lint`).
 - **Partes**, en el orden que confirmó el dueño
   (`#h2-is-cut-by-the-cost-of-each-check`):
   1. **Propiedades opcionales exactas — DONE.** exactOptionalPropertyTypes en
@@ -47,5 +47,6 @@ y esa frontera es la regla dura 5 de `../AGENTS.md`.
   2. **Acceso indexado comprobado — DONE.** noUncheckedIndexedAccess en los dos, con
      sus hallazgos corregidos sin acallarlos
      (`#2026-11-30-h2-2-checked-indexed-access`).
-  3. **Lint con información de tipos.** El servicio de proyectos de TypeScript en
-     el lint y las reglas con tipos que el dueño elija al empezarla.
+  3. **Lint con información de tipos — DONE.** El servicio de proyectos de
+     TypeScript en el lint y las reglas con tipos que el dueño eligió al empezarla
+     (`#2026-11-30-h2-3-type-aware-lint`).

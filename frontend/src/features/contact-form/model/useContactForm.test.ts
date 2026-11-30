@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
-import type { ChangeEvent, FormEvent } from 'react'
+import type { ChangeEvent, SubmitEvent } from 'react'
 import { useContactForm } from './useContactForm'
 import { getProfile } from '@/entities/profile'
 import { ContactNotConfiguredError, ContactTimeoutError, sendContactMessage } from '../api/contactApi'
@@ -29,7 +29,7 @@ vi.mock('../api/contactApi', () => {
 const showNotification = vi.fn()
 const { email } = getProfile()
 const mockedSendContactMessage = vi.mocked(sendContactMessage)
-const submitEvent = { preventDefault: vi.fn() } as unknown as FormEvent<HTMLFormElement>
+const submitEvent = { preventDefault: vi.fn() } as unknown as SubmitEvent<HTMLFormElement>
 
 const change = (name: string, value: string) => ({ target: { name, value } }) as ChangeEvent<HTMLInputElement>
 

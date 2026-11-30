@@ -11,7 +11,7 @@ y esa frontera es la regla dura 5 de `../AGENTS.md`.
   antes no se podía garantizar y después sí, verificado por una puerta.
 - **Los números son IDENTIDAD, no secuencia.** El orden de trabajo, en una línea:
 
-  **H0 ✔ → H1 ✔**
+  **H0 ✔ → H1 ✔ → H2 (IN PROGRESS)**
 
 - **La línea, las cabeceras y las partes siguen las reglas de `ROADMAP.md`:**
   qué puede nombrar la línea, quién decide las partes, quién las marca DONE y
@@ -30,3 +30,21 @@ y esa frontera es la regla dura 5 de `../AGENTS.md`.
 ## H1 — Incorporar las puertas y el stack React (DONE)
 
 - Cuerpo y entregas archivados en `archive/TOOLING.md`.
+
+## H2 — Endurecer el tipado: acceso indexado, propiedades opcionales y lint con tipos (IN PROGRESS)
+
+- **Propiedad que busca:** el compilador y el lint rechazan lo que hoy solo
+  cazan los tests —el acceso por índice sin comprobar, la propiedad opcional
+  confundida con un `undefined` explícito y los fallos que solo se ven con
+  información de tipos—, sostenido por las puertas `typecheck` y `lint`. Qué
+  comprobaciones entran lo decide el dueño dentro del tramo; hasta entonces es
+  el frente abierto `#typing-does-not-check-indexed-access-or-type-aware-lint`.
+- **Partes**, en el orden que confirmó el dueño
+  (`#h2-is-cut-by-the-cost-of-each-check`):
+  1. **Propiedades opcionales exactas.** exactOptionalPropertyTypes en
+     `frontend/tsconfig.app.json` y `frontend/tsconfig.node.json`, con sus
+     hallazgos corregidos.
+  2. **Acceso indexado comprobado.** noUncheckedIndexedAccess en los dos, con sus
+     hallazgos corregidos sin acallarlos.
+  3. **Lint con información de tipos.** El servicio de proyectos de TypeScript en
+     el lint y las reglas con tipos que el dueño elija al empezarla.

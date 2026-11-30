@@ -1,7 +1,7 @@
 # Registro de decisiones (índice)
 
 GENERADO por tools/board desde `docs/registry/decisions/`. No editar a mano: se reescribe.
-board-fingerprint:b9182bf149ed94be — su contenido cambió por última vez el 2026-11-26.
+board-fingerprint:1d34ac90fbdfa58e — su contenido cambió por última vez el 2026-11-30.
 
 Cada decisión es un fichero `docs/registry/decisions/<identidad>.md` con su cabecera de campos y su
 texto; una cita `#<identidad>` resuelve abriendo ese fichero. Cómo se escribe una y cómo
@@ -13,7 +13,7 @@ estado, están en la página de su dominio.
 
 ## ABIERTAS (1)
 
-- `#typing-does-not-check-indexed-access-or-type-aware-lint` — El tipado aún no comprueba el acceso indexado ni el lint con información de tipos (OPEN 2026-11-26) · none
+- `#typing-does-not-check-indexed-access-or-type-aware-lint` — El tipado aún no comprueba el acceso indexado ni el lint con información de tipos (OPEN 2026-11-30) · H2
 
 ## DEUDAS VIVAS (0)
 
@@ -21,9 +21,9 @@ estado, están en la página de su dominio.
 ## PROVISIONALES (0)
 
 
-## EL RESTO (20), SOLO CONTADAS
+## EL RESTO (21), SOLO CONTADAS
 
-CONFIRMADAS 20 · DESCARTADAS 0
+CONFIRMADAS 21 · DESCARTADAS 0
 
 ## Por dominio (7 índices)
 
@@ -31,7 +31,7 @@ CONFIRMADAS 20 · DESCARTADAS 0
 - `docs/registry/index/domain-pixel-goblin.md` — El duende pixelado: escena del hero, portales y panel de contacto: 3 decisiones, 0 lecciones
 - `docs/registry/index/domain-localization.md` — Idiomas, rutas localizadas y shells HTML: 1 decisiones, 0 lecciones
 - `docs/registry/index/domain-contribution.md` — Contrato de contribución, idioma, commits y agentes: 2 decisiones, 2 lecciones
-- `docs/registry/index/domain-verification.md` — Puertas, pruebas, herramientas y su medición: 3 decisiones, 4 lecciones
+- `docs/registry/index/domain-verification.md` — Puertas, pruebas, herramientas y su medición: 4 decisiones, 4 lecciones
 - `docs/registry/index/domain-board-and-registry.md` — Tablero, registro y documentos: 1 decisiones, 1 lecciones
 - `docs/registry/index/domain-interface.md` — Interfaz: temas, tamaño de letra, foco y accesibilidad: 6 decisiones, 0 lecciones
 

@@ -41,9 +41,9 @@ y esa frontera es la regla dura 5 de `../AGENTS.md`.
   el frente abierto `#typing-does-not-check-indexed-access-or-type-aware-lint`.
 - **Partes**, en el orden que confirmó el dueño
   (`#h2-is-cut-by-the-cost-of-each-check`):
-  1. **Propiedades opcionales exactas.** exactOptionalPropertyTypes en
+  1. **Propiedades opcionales exactas — DONE.** exactOptionalPropertyTypes en
      `frontend/tsconfig.app.json` y `frontend/tsconfig.node.json`, con sus
-     hallazgos corregidos.
+     hallazgos corregidos (`#2026-11-30-h2-1-exact-optional-property-types`).
   2. **Acceso indexado comprobado.** noUncheckedIndexedAccess en los dos, con sus
      hallazgos corregidos sin acallarlos.
   3. **Lint con información de tipos.** El servicio de proyectos de TypeScript en

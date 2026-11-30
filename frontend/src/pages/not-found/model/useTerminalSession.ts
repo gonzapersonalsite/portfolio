@@ -71,7 +71,7 @@ export const useTerminalSession = (onNavigate: (routePath: TerminalRoutePath) =>
         id: entryId,
         command: trimmed,
         outputType: result.outputType,
-        detail: result.detail,
+        ...(result.detail === undefined ? {} : { detail: result.detail }),
       },
     ])
   }

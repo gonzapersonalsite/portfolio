@@ -1,7 +1,7 @@
 # Notas de desarrollo (índice)
 
 GENERADO por tools/board desde `docs/registry/deliveries/` y `docs/registry/lessons/`. No editar a mano: se reescribe.
-board-fingerprint:e055e25c5d2416b7 — su contenido cambió por última vez el 2026-11-26.
+board-fingerprint:fa40e784f5c2e608 — su contenido cambió por última vez el 2026-11-30.
 
 Cada entrega es un fichero `docs/registry/deliveries/<fecha>-<tema>.md` con lo que se hizo, cómo se
 verificó y qué costó; cada lección es un fichero `docs/registry/lessons/<identidad>.md` y se cita como
@@ -9,8 +9,9 @@ verificó y qué costó; cada lección es un fichero `docs/registry/lessons/<ide
 entregas dicen cómo llegó a estar así. Aquí van las más recientes de cada clase; todas,
 mes a mes, en su índice del mes.
 
-## Entregas (29; aquí las 20 más recientes)
+## Entregas (30; aquí las 20 más recientes)
 
+- 2026-11-30 `#2026-11-30-h2-1-exact-optional-property-types` El compilador distingue una propiedad opcional ausente de una presente con undefined
 - 2026-11-26 `#2026-11-26-activation-capture-second-and-linkedin-projects` La activación de NutriManager pasa a segunda imagen y LinkedIn recibe los tres proyectos que faltaban
 - 2026-11-26 `#2026-11-26-f3-closed-with-the-typeface-confirmed` F3 se cierra con la tipografía confirmada por el dueño
 - 2026-11-26 `#2026-11-26-nutrimanager-captures-and-profile-alignment` Capturas de NutriManager rehechas, el andamio fuera de las estadísticas de lenguaje y el perfil alineado
@@ -30,7 +31,6 @@ mes a mes, en su índice del mes.
 - 2026-10-27 `#2026-10-27-captures-with-new-gonzaloapps-banner` Las capturas que mostraban el banner antiguo de gonzaloapps.es se rehacen
 - 2026-10-27 `#2026-10-27-github-social-preview-step` El paso de subir la tarjeta como vista previa del repositorio en GitHub queda escrito
 - 2026-10-27 `#2026-10-27-visible-brand-owner-name` La marca gonzalo.dev sale del portafolio y la sustituye el nombre del dueño
-- 2026-10-25 `#2026-10-25-quotidia-capsule-showcase` Actualizar la galería de Quotidia con la navegación en cápsula
 
 ## Lecciones (7; aquí las 7 más recientes)
 
@@ -44,6 +44,6 @@ mes a mes, en su índice del mes.
 
 ## Por mes (3 índices)
 
-- `docs/registry/index/notes-2026-11.md` — 2026-11: 14 entregas, 0 lecciones
+- `docs/registry/index/notes-2026-11.md` — 2026-11: 15 entregas, 0 lecciones
 - `docs/registry/index/notes-2026-10.md` — 2026-10: 15 entregas, 0 lecciones
 - `docs/registry/index/notes-2026-09.md` — 2026-09: 0 entregas, 7 lecciones

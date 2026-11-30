@@ -7,9 +7,10 @@ phase: H2
 ---
 **Nadie ha decidido si el compilador y el lint deben ser más estrictos de lo que
 son.** Hoy `frontend/tsconfig.app.json` y `frontend/tsconfig.node.json` compilan con
-`strict`, sin locales ni parámetros sin usar y sin caídas entre casos de un
-`switch`, y ESLint aplica las reglas recomendadas de typescript-eslint, que no usan
-información de tipos. Quedan fuera tres comprobaciones:
+`strict`, sin locales ni parámetros sin usar, sin caídas entre casos de un
+`switch` y con exactOptionalPropertyTypes (que entró con H2.1), y ESLint aplica las
+reglas recomendadas de typescript-eslint, que no usan información de tipos. Quedan
+fuera dos comprobaciones:
 
 - noUncheckedIndexedAccess: leer `lista[i]` o `mapa[clave]` devuelve el tipo del
   elemento aunque el índice no exista. Activarla da 72 errores: 28 en el código del
@@ -19,8 +20,6 @@ información de tipos. Quedan fuera tres comprobaciones:
   índice lo garantiza la lógica (el primer trozo de un split siempre existe) o un
   test de datos (que todo proyecto tenga imágenes lo exige
   `frontend/src/entities/project/api/data.test.ts`, no su tipo).
-- exactOptionalPropertyTypes: distingue una propiedad ausente de una presente con
-  valor `undefined`. Activarla da 3 errores, todos en `frontend/tsconfig.app.json`.
 - Las reglas de typescript-eslint con información de tipos. Exigen dar al lint el
   servicio de proyectos de TypeScript. El preset strictTypeChecked añade 51 reglas
   y da 269 hallazgos (170 en el código, 99 en los tests), de los que 197 son de dos

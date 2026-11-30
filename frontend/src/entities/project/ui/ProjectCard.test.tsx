@@ -2,12 +2,12 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { getAllProjects } from '../api/projectApi'
 import { i18n } from '@/shared/config'
-import ProjectCard from './ProjectCard'
+import ProjectCard, { type ProjectCardProps } from './ProjectCard'
 
 const kanban = getAllProjects().find((project) => project.links.length > 1)!
 
-const renderCard = (titleComponent?: 'h2' | 'h3') =>
-  render(<ProjectCard project={kanban} titleComponent={titleComponent} />)
+const renderCard = (props: Pick<ProjectCardProps, 'titleComponent'> = {}) =>
+  render(<ProjectCard project={kanban} {...props} />)
 
 describe('ProjectCard', () => {
   beforeEach(async () => {
@@ -21,7 +21,7 @@ describe('ProjectCard', () => {
 
   it('follows the interface language', async () => {
     if (!kanban) throw new Error('expected a project with several links')
-    renderCard('h2')
+    renderCard({ titleComponent: 'h2' })
 
     const card = screen.getByRole('article', { name: kanban.titleEn })
     expect(within(card).getByRole('heading', { level: 2 }).textContent).toBe(kanban.titleEn)
@@ -30,14 +30,14 @@ describe('ProjectCard', () => {
   it('uses h3 when configured under a section heading', async () => {
     if (!kanban) throw new Error('expected a project with several links')
     await i18n.changeLanguage('es')
-    renderCard('h3')
+    renderCard({ titleComponent: 'h3' })
 
     expect(screen.getByRole('heading', { level: 3 }).textContent).toBe(kanban.titleEs)
   })
 
   it('links each external action to its own url and binds it to the card heading', () => {
     if (!kanban) throw new Error('expected a project with several links')
-    renderCard('h3')
+    renderCard({ titleComponent: 'h3' })
 
     const links = screen.getAllByRole('link')
     expect(links.map((link) => link.getAttribute('href'))).toEqual(kanban.links.map((link) => link.url))

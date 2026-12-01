@@ -787,6 +787,39 @@ describe('the type-aware rules that catch faults', () => {
       'export const size = (text: string): unknown => JSON.parse(text).size\n',
     ],
     ['no-unsafe-return', 'an any value returned', 'export const read = (text: string): number => JSON.parse(text)\n'],
+    ['no-array-delete', 'a delete on an array', 'export const drop = (values: number[]) => {\n  delete values[0]\n}\n'],
+    [
+      'no-base-to-string',
+      'an object turned into text',
+      'export const label = (value: { id: number }) => String(value)\n',
+    ],
+    ['no-duplicate-type-constituents', 'a union that repeats a type', "export type Side = 'left' | 'left'\n"],
+    [
+      'no-for-in-array',
+      'a for-in over an array',
+      'export const keys = (values: number[]) => {\n  const found: string[] = []\n  for (const key in values) found.push(key)\n  return found\n}\n',
+    ],
+    ['no-redundant-type-constituents', 'a union that unknown swallows', 'export type Value = string | unknown\n'],
+    [
+      'only-throw-error',
+      'a throw of something that is not an Error',
+      "export const fail = () => {\n  throw 'nope'\n}\n",
+    ],
+    [
+      'prefer-promise-reject-errors',
+      'a rejection with something that is not an Error',
+      "export const fail = () => Promise.reject('nope')\n",
+    ],
+    [
+      'restrict-plus-operands',
+      'an object added to a string',
+      "export const shout = (value: { id: number }) => value + '!'\n",
+    ],
+    [
+      'unbound-method',
+      'a method taken away from its object',
+      'class Counter {\n  count = 0\n  increment() {\n    this.count += 1\n  }\n}\nexport const increment = new Counter().increment\n',
+    ],
     [
       'switch-exhaustiveness-check',
       'a switch that misses a case',

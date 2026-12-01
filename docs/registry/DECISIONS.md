@@ -1,7 +1,7 @@
 # Registro de decisiones (índice)
 
 GENERADO por tools/board desde `docs/registry/decisions/`. No editar a mano: se reescribe.
-board-fingerprint:255b153b2b452125 — su contenido cambió por última vez el 2026-11-30.
+board-fingerprint:b4c3fe77695c2b2d — su contenido cambió por última vez el 2026-12-01.
 
 Cada decisión es un fichero `docs/registry/decisions/<identidad>.md` con su cabecera de campos y su
 texto; una cita `#<identidad>` resuelve abriendo ese fichero. Cómo se escribe una y cómo
@@ -19,7 +19,7 @@ estado, están en la página de su dominio.
 
 ## PROVISIONALES (1)
 
-- `#typing-does-not-check-indexed-access-or-type-aware-lint` — El lint usa información de tipos solo con las reglas que cazan fallos (PROVISIONAL 2026-11-30) · H2
+- `#typing-does-not-check-indexed-access-or-type-aware-lint` — El lint usa información de tipos solo con las reglas que cazan fallos (PROVISIONAL 2026-12-01) · H2
 
 ## EL RESTO (21), SOLO CONTADAS
 

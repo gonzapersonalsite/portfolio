@@ -1,7 +1,7 @@
 # Notas de desarrollo (índice)
 
 GENERADO por tools/board desde `docs/registry/deliveries/` y `docs/registry/lessons/`. No editar a mano: se reescribe.
-board-fingerprint:03d6f280a7c57eff — su contenido cambió por última vez el 2026-11-30.
+board-fingerprint:2256b8cc08c0286e — su contenido cambió por última vez el 2026-12-01.
 
 Cada entrega es un fichero `docs/registry/deliveries/<fecha>-<tema>.md` con lo que se hizo, cómo se
 verificó y qué costó; cada lección es un fichero `docs/registry/lessons/<identidad>.md` y se cita como
@@ -9,8 +9,9 @@ verificó y qué costó; cada lección es un fichero `docs/registry/lessons/<ide
 entregas dicen cómo llegó a estar así. Aquí van las más recientes de cada clase; todas,
 mes a mes, en su índice del mes.
 
-## Entregas (32; aquí las 20 más recientes)
+## Entregas (33; aquí las 20 más recientes)
 
+- 2026-12-01 `#2026-12-01-h2-3-zero-cost-type-aware-rules` El lint suma las reglas con tipos que cazan fallos y no daban hallazgos
 - 2026-11-30 `#2026-11-30-h2-1-exact-optional-property-types` El compilador distingue una propiedad opcional ausente de una presente con undefined
 - 2026-11-30 `#2026-11-30-h2-2-checked-indexed-access` El compilador comprueba el acceso indexado y la portada de un proyecto la garantiza su tipo
 - 2026-11-30 `#2026-11-30-h2-3-type-aware-lint` El lint caza con información de tipos los fallos que el compilador deja pasar
@@ -30,7 +31,6 @@ mes a mes, en su índice del mes.
 - 2026-11-11 `#2026-11-11-scaffold-upgrade-to-0-4-0` Actualización a agentic-scaffold 0.4.0, con el tablero como página
 - 2026-10-30 `#2026-10-30-dependency-refresh` Actualización de dependencias y alineación del toolchain de pnpm
 - 2026-10-30 `#2026-10-30-quotidia-notes-gallery` La galería de Quotidia muestra Notas
-- 2026-10-27 `#2026-10-27-captures-with-new-gonzaloapps-banner` Las capturas que mostraban el banner antiguo de gonzaloapps.es se rehacen
 
 ## Lecciones (7; aquí las 7 más recientes)
 
@@ -42,8 +42,9 @@ mes a mes, en su índice del mes.
 - `#lesson-the-examples-are-the-real-template` Los ejemplos que hay en el repositorio son la plantilla real, no el README
 - `#lesson-the-watchdog-lives-outside-the-gate` Una guarda dentro del proceso no protege contra el proceso que no llega a construirla
 
-## Por mes (3 índices)
+## Por mes (4 índices)
 
+- `docs/registry/index/notes-2026-12.md` — 2026-12: 1 entregas, 0 lecciones
 - `docs/registry/index/notes-2026-11.md` — 2026-11: 17 entregas, 0 lecciones
 - `docs/registry/index/notes-2026-10.md` — 2026-10: 15 entregas, 0 lecciones
 - `docs/registry/index/notes-2026-09.md` — 2026-09: 0 entregas, 7 lecciones

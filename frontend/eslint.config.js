@@ -33,19 +33,28 @@ const TESTS = '**/*.test.{ts,tsx}'
 // Code src/ may not hold: every rule of this file reads .ts and .tsx files only.
 const OTHER_CODE = 'src/**/*.{js,jsx,mjs,cjs,mts,cts}'
 // The type-aware rules that catch faults, and only those: promises left unhandled, any values
-// that leak, deprecated APIs and switches that miss a case. The stylistic ones of the strict
-// presets stay out (#typing-does-not-check-indexed-access-or-type-aware-lint).
+// that leak, deprecated APIs, switches that miss a case, and values used as what they are not.
+// The stylistic ones of the strict presets stay out (#typing-does-not-check-indexed-access-or-type-aware-lint).
 const TYPE_AWARE_RULES = [
   'await-thenable',
+  'no-array-delete',
+  'no-base-to-string',
   'no-deprecated',
+  'no-duplicate-type-constituents',
   'no-floating-promises',
+  'no-for-in-array',
   'no-misused-promises',
+  'no-redundant-type-constituents',
   'no-unsafe-argument',
   'no-unsafe-assignment',
   'no-unsafe-call',
   'no-unsafe-member-access',
   'no-unsafe-return',
+  'only-throw-error',
+  'prefer-promise-reject-errors',
+  'restrict-plus-operands',
   'switch-exhaustiveness-check',
+  'unbound-method',
 ]
 
 const NO_UI_IN_LOGIC =

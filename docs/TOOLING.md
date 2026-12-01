@@ -49,4 +49,5 @@ y esa frontera es la regla dura 5 de `../AGENTS.md`.
      (`#2026-11-30-h2-2-checked-indexed-access`).
   3. **Lint con información de tipos — DONE.** El servicio de proyectos de
      TypeScript en el lint y las reglas con tipos que el dueño eligió al empezarla
-     (`#2026-11-30-h2-3-type-aware-lint`).
+     (`#2026-11-30-h2-3-type-aware-lint`), con las que no daban hallazgos añadidas
+     después (`#2026-12-01-h2-3-zero-cost-type-aware-rules`).

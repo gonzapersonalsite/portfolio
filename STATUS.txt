@@ -1,22 +1,16 @@
 ESTADO DEL PROYECTO
 GENERADO por tools/board desde el repositorio. No editar a mano: se reescribe.
-board-fingerprint:78174008becc0bab — su contenido cambió por última vez el 2026-11-30.
+board-fingerprint:efeda1d2e98143a6 — su contenido cambió por última vez el 2026-12-01.
 Esto es un resumen derivado. Manda el documento o el registro, no este fichero.
 ------------------------------------------------------------------------------
 PUERTAS      9 de 9 en verde (sin cambios desde 2026-11-26)
 ORDEN F      F0 ✔ > F1 ✔ > F2 ✔ > F3 ✔
-ORDEN H      H0 ✔ > H1 ✔ > H2 (en curso)
+ORDEN H      H0 ✔ > H1 ✔ > H2 ✔
 
-EN CURSO — H2: Endurecer el tipado: acceso indexado, propiedades opcionales y lint con tipos
-  H2.1   Propiedades opcionales exactas               HECHA
-  H2.2   Acceso indexado comprobado                   HECHA
-  H2.3   Lint con información de tipos                HECHA
-
-FRENTES ABIERTOS  0 vivos (4 registros salieron por docs/registry/retired.txt)
+FRENTES ABIERTOS  0 vivos (5 registros salieron por docs/registry/retired.txt)
   Cada frente es una decision abierta; la fase es la que su registro declara. La
   lista entera, en el indice de decisiones (seccion ABIERTAS).
-  DE LA FASE EN CURSO (0) — lo que arrastra de verdad:
-  DEL RESTO, POR FASE (0): ninguno
+  POR FASE (0):
   SIN FASE PENDIENTE (0) — su registro dice `none`, o solo nombra fases ya hechas:
 
 DEUDAS       0 vivas, 0 pagadas

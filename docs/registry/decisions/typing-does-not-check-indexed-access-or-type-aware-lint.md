@@ -1,10 +1,9 @@
 ---
 title: El lint usa información de tipos solo con las reglas que cazan fallos
-state: provisional
+state: confirmed
 date: 2026-12-01
 domain: verification
 phase: H2
-criterion: Se revisa con el dueño antes de cerrar H2; tras releer la refutación, la confirma o cambia la lista de reglas.
 ---
 **La puerta `lint` exige, con información de tipos, las reglas de typescript-eslint
 que cazan fallos y ninguna de estilo.** Son diecinueve, en `TYPE_AWARE_RULES`
@@ -21,8 +20,9 @@ unbound-method). El servicio de proyectos de TypeScript les da los tipos de
 
 El dueño eligió las diez primeras entre las dos opciones que le puso el agente (la
 otra era el preset strictTypeChecked entero, cuyas reglas de estilo darían más de
-doscientos hallazgos sin cazar ningún fallo), y después mandó añadir las nueve que
-cazan fallos y no daban ningún hallazgo en este código. El compilador ya era
+doscientos hallazgos sin cazar ningún fallo), después mandó añadir las nueve que
+cazan fallos y no daban ningún hallazgo en este código, y confirmó las diecinueve
+tras releer la refutación de abajo. El compilador ya era
 estricto: exactOptionalPropertyTypes entró con H2.1 y noUncheckedIndexedAccess con
 H2.2.
 

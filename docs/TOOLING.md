@@ -11,7 +11,7 @@ y esa frontera es la regla dura 5 de `../AGENTS.md`.
   antes no se podía garantizar y después sí, verificado por una puerta.
 - **Los números son IDENTIDAD, no secuencia.** El orden de trabajo, en una línea:
 
-  **H0 ✔ → H1 ✔ → H2 (IN PROGRESS)**
+  **H0 ✔ → H1 ✔ → H2 ✔**
 
 - **La línea, las cabeceras y las partes siguen las reglas de `ROADMAP.md`:**
   qué puede nombrar la línea, quién decide las partes, quién las marca DONE y
@@ -31,23 +31,6 @@ y esa frontera es la regla dura 5 de `../AGENTS.md`.
 
 - Cuerpo y entregas archivados en `archive/TOOLING.md`.
 
-## H2 — Endurecer el tipado: acceso indexado, propiedades opcionales y lint con tipos (IN PROGRESS)
+## H2 — Endurecer el tipado: acceso indexado, propiedades opcionales y lint con tipos (DONE)
 
-- **Propiedad que busca:** el compilador y el lint rechazan lo que hoy solo
-  cazan los tests —el acceso por índice sin comprobar, la propiedad opcional
-  confundida con un `undefined` explícito y los fallos que solo se ven con
-  información de tipos—, sostenido por las puertas `typecheck` y `lint`. Qué
-  reglas de lint entran lo eligió el dueño dentro del tramo, y queda provisional
-  hasta que lo confirme (`#typing-does-not-check-indexed-access-or-type-aware-lint`).
-- **Partes**, en el orden que confirmó el dueño
-  (`#h2-is-cut-by-the-cost-of-each-check`):
-  1. **Propiedades opcionales exactas — DONE.** exactOptionalPropertyTypes en
-     `frontend/tsconfig.app.json` y `frontend/tsconfig.node.json`, con sus
-     hallazgos corregidos (`#2026-11-30-h2-1-exact-optional-property-types`).
-  2. **Acceso indexado comprobado — DONE.** noUncheckedIndexedAccess en los dos, con
-     sus hallazgos corregidos sin acallarlos
-     (`#2026-11-30-h2-2-checked-indexed-access`).
-  3. **Lint con información de tipos — DONE.** El servicio de proyectos de
-     TypeScript en el lint y las reglas con tipos que el dueño eligió al empezarla
-     (`#2026-11-30-h2-3-type-aware-lint`), con las que no daban hallazgos añadidas
-     después (`#2026-12-01-h2-3-zero-cost-type-aware-rules`).
+- Cuerpo y entregas archivados en `archive/TOOLING.md`.

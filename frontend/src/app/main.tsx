@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { SpeedInsights } from '@vercel/speed-insights/react'
 import { AppProviders } from './providers'
 import AppRouter from './routing/AppRouter'
 import { ErrorBoundary } from '@/shared/ui'
@@ -12,6 +13,7 @@ createRoot(document.getElementById('root')!).render(
       <ErrorBoundary>
         <AppRouter />
       </ErrorBoundary>
+      <SpeedInsights />
     </AppProviders>
   </StrictMode>,
 )

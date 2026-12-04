@@ -42,8 +42,11 @@ Vercel sin cambiar a un plan de pago. Parte del portafolio. Decisiones:
 
 **Pendiente.**
 
-- El dueño confirmó las tres decisiones; el primer despliegue comprueba la
-  ventana de caché, la canonicalización y la navegación.
+- El dueño confirmó las tres decisiones; tras el despliegue se comprobaron en
+  producción con `curl -I` la ventana de caché (`/robots.txt`, `/sitemap.xml`,
+  `/llms.txt` y `/about/index.md` con `max-age=86400`; `/assets/` y `/icons/`
+  inmutables) y la canonicalización (`/about/` responde 308 hacia `/about`). La
+  navegación se verificó en el navegador local sobre el mismo artefacto.
 - No se desplegó ni se modificó ningún otro repositorio. La guía de Vercel
   también señala remontajes frecuentes y sondeo excesivo; la siguiente parte
   debe investigar `kanban-board-app`, que concentra el consumo del equipo, y

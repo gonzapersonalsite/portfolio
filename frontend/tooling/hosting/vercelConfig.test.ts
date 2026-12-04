@@ -10,6 +10,7 @@ interface HeaderRule {
 }
 
 interface VercelConfig {
+  trailingSlash?: boolean
   rewrites?: unknown[]
   headers: HeaderRule[]
 }
@@ -67,8 +68,21 @@ describe('vercel.json', () => {
     expect(config.rewrites).toBeUndefined()
   })
 
-  it('keeps the markdown twins out of search results', () => {
+  it('uses the existing no-trailing-slash canonical URLs', () => {
+    expect(config.trailingSlash).toBe(false)
+  })
+
+  it('keeps markdown twins out of search results and caches them in the browser for one day', () => {
     expect(headerOf('/(.*)\\.md', 'X-Robots-Tag')).toBe('noindex')
+    expect(headerOf('/(.*)\\.md', 'Cache-Control')).toBe('public, max-age=86400')
+  })
+
+  it('caches the agent and sitemap text files in the browser for one day', () => {
+    const cacheControl = 'public, max-age=86400'
+
+    for (const source of ['/llms.txt', '/robots.txt', '/sitemap.xml']) {
+      expect(headerOf(source, 'Cache-Control'), source).toBe(cacheControl)
+    }
   })
 
   // A year-long immutable cache is safe only because a new icon gets new file names.

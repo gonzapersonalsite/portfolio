@@ -3,7 +3,6 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { Link, MemoryRouter, Outlet } from 'react-router-dom'
 import { i18n } from '@/shared/config'
 import { ErrorBoundary } from '@/shared/ui'
-import { itemAt } from '@/shared/lib'
 import AppRouter from './AppRouter'
 
 vi.mock('../layouts', () => ({
@@ -31,11 +30,10 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-describe('AppRouter page prefetch', () => {
-  it('reports a speculative load failure without disrupting other pages and preserves the navigation error boundary', async () => {
+describe('AppRouter intent prefetch', () => {
+  it('warms a page on hover or focus and reports speculative failures without disrupting the page', async () => {
     const requestIdleCallback = vi.fn<(callback: IdleRequestCallback) => number>().mockReturnValue(1)
     vi.stubGlobal('requestIdleCallback', requestIdleCallback)
-    vi.stubGlobal('cancelIdleCallback', vi.fn())
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
@@ -47,8 +45,10 @@ describe('AppRouter page prefetch', () => {
       </ErrorBoundary>,
     )
     expect(await screen.findByRole('heading', { name: 'Home page' })).toBeTruthy()
+    expect(requestIdleCallback).not.toHaveBeenCalled()
+    expect(warning).not.toHaveBeenCalled()
 
-    act(() => itemAt(requestIdleCallback.mock.calls, 0)[0]({ didTimeout: false, timeRemaining: () => 50 }))
+    fireEvent.pointerOver(screen.getByRole('link', { name: 'About' }))
 
     // expect.any is typed any: held as unknown, it keeps the matcher without letting any spread.
     const anError: unknown = expect.any(Error)
@@ -56,6 +56,9 @@ describe('AppRouter page prefetch', () => {
       expect(warning).toHaveBeenCalledWith({ event: 'page-prefetch-failed', route: '/about', error: anError }),
     )
     expect(screen.getByRole('heading', { name: 'Home page' })).toBeTruthy()
+
+    fireEvent.focusIn(screen.getByRole('link', { name: 'About' }))
+    await waitFor(() => expect(warning).toHaveBeenCalledTimes(2))
 
     fireEvent.click(screen.getByRole('link', { name: 'Projects' }))
     expect(await screen.findByRole('heading', { name: 'Projects page' })).toBeTruthy()
@@ -65,9 +68,8 @@ describe('AppRouter page prefetch', () => {
     expect(error).toHaveBeenCalledWith('ErrorBoundary caught an error:', expect.any(Error), expect.any(Object))
   })
 
-  it('skips speculative prefetching when saveData is enabled on navigator.connection', async () => {
-    const requestIdleCallback = vi.fn<(callback: IdleRequestCallback) => number>().mockReturnValue(1)
-    vi.stubGlobal('requestIdleCallback', requestIdleCallback)
+  it('does not warm a page when saveData is enabled on navigator.connection', async () => {
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     Object.defineProperty(window.navigator, 'connection', {
       configurable: true,
       value: { saveData: true, effectiveType: '4g' },
@@ -79,7 +81,14 @@ describe('AppRouter page prefetch', () => {
       </MemoryRouter>,
     )
     expect(await screen.findByRole('heading', { name: 'Home page' })).toBeTruthy()
-    expect(requestIdleCallback).not.toHaveBeenCalled()
+
+    fireEvent.pointerOver(screen.getByRole('link', { name: 'About' }))
+    // The rejected chunk import would settle on a microtask; let a task go by and confirm
+    // the prefetch never started.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20))
+    })
+    expect(warning).not.toHaveBeenCalled()
 
     Object.defineProperty(window.navigator, 'connection', {
       configurable: true,

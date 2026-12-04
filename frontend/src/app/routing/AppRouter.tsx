@@ -1,7 +1,7 @@
 import React, { Suspense, useEffect } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import { PublicLayout } from '../layouts'
-import { APP_ROUTES, localizedPath, type Language, type RouteId } from '@/shared/config'
+import { APP_ROUTES, findAppRoute, localizedPath, type Language, type RouteId } from '@/shared/config'
 import {
   AboutSkeleton,
   ContactSkeleton,
@@ -31,7 +31,7 @@ const isConstrainedConnection = (): boolean => {
   )
 }
 
-// Each page chunk is loaded from one place: React.lazy renders it and the idle prefetch warms it.
+// Each page chunk is loaded from one place: React.lazy renders it and the intent prefetch warms it.
 const PAGE_LOADERS: Record<RouteId, () => Promise<PageModule>> = {
   home: () => import('@/pages/home'),
   about: () => import('@/pages/about'),
@@ -53,40 +53,44 @@ const PAGE_SKELETONS: Record<RouteId, React.ReactNode> = {
 const PAGES = APP_ROUTES.map((route) => ({ ...route, Page: React.lazy(PAGE_LOADERS[route.id]) }))
 const NotFoundPage = React.lazy(() => import('@/pages/not-found'))
 
-// Warm the lazy page chunks while the browser is idle so navigation feels instant,
-// skipping constrained mobile networks (saveData / 2G / 3G) so prefetching never
-// competes with critical resources.
-function usePrefetchPages() {
+// Warm a page's lazy chunk only when the visitor hovers or focuses its link
+// (`#intent-based-page-prefetch`). Constrained mobile networks (saveData / 2G / 3G)
+// preload nothing, so this never competes with critical resources.
+function useIntentPrefetch() {
   useEffect(() => {
     if (isConstrainedConnection()) {
       return undefined
     }
 
-    let cancelled = false
-    const run = () => {
-      if (!cancelled) {
-        APP_ROUTES.forEach(({ id, path }) => {
-          void PAGE_LOADERS[id]().catch((error: unknown) => {
-            // A speculative failure must not interrupt the current page. Navigation
-            // still uses React.lazy, which sends a load failure to the error boundary.
-            console.warn({ event: 'page-prefetch-failed', route: path, error })
-          })
-        })
-      }
+    const warmed = new Set<RouteId>()
+    const prefetch = (id: RouteId, path: string) => {
+      if (warmed.has(id)) return
+      warmed.add(id)
+      void PAGE_LOADERS[id]().catch((error: unknown) => {
+        // A speculative failure must not interrupt the current page, and forgetting the
+        // route lets a later hover retry it. Navigation still uses React.lazy, which
+        // sends a load failure to the error boundary.
+        warmed.delete(id)
+        console.warn({ event: 'page-prefetch-failed', route: path, error })
+      })
     }
 
-    if (typeof window.requestIdleCallback === 'function') {
-      const id = window.requestIdleCallback(run, { timeout: 4000 })
-      return () => {
-        cancelled = true
-        window.cancelIdleCallback(id)
-      }
+    const onIntent = (event: Event) => {
+      const target = event.target
+      if (!(target instanceof Element)) return
+      const anchor = target.closest('a[href]')
+      if (!(anchor instanceof HTMLAnchorElement) || anchor.origin !== window.location.origin) return
+      const relatedTarget = event.type === 'pointerover' ? (event as PointerEvent).relatedTarget : null
+      if (relatedTarget instanceof Node && anchor.contains(relatedTarget)) return
+      const route = findAppRoute(anchor.pathname)
+      if (route) prefetch(route.id, route.path)
     }
 
-    const timer = window.setTimeout(run, 2000)
+    document.addEventListener('pointerover', onIntent)
+    document.addEventListener('focusin', onIntent)
     return () => {
-      cancelled = true
-      window.clearTimeout(timer)
+      document.removeEventListener('pointerover', onIntent)
+      document.removeEventListener('focusin', onIntent)
     }
   }, [])
 }
@@ -107,7 +111,7 @@ const renderRoutes = (language: Language) =>
   })
 
 export default function AppRouter() {
-  usePrefetchPages()
+  useIntentPrefetch()
 
   return (
     <Routes>

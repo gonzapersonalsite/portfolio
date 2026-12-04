@@ -25,12 +25,13 @@ The project is **static-only** — a single deployment, zero servers.
 
 ### 🌐 Hosting configuration (`frontend/vercel.json`)
 - **No rewrites:** every route is an HTML file of its own. Any other address, a missing asset or image included, gets 404.html with status 404 (the app on that page renders `NotFoundPage` with navigation back to the home page). There is no `/favicon.ico`: pages link the icons in /icons/.
+- **Canonical URLs:** `trailingSlash: false` redirects route URLs with a trailing slash to the no-slash form used by the generated canonical links and sitemap (`#no-trailing-slash-canonical-urls`). This is URL/SEO normalization, not a request reduction: the redirect can add a CDN request and CPU work for slash-form visits.
 - **Security headers:** `Content-Security-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy` on every response. The CSP allows scripts from the site plus the theme script inlined in `index.html` (by its `sha256` hash), inline styles (maintained for small embedded rules), images and fonts from the site only, and network requests to the site itself and EmailJS only.
   - If you edit the inline script in `index.html`, the `tests` gate fails and prints its new `'sha256-…'` value: put it in the CSP.
   - A new third-party service (analytics, fonts, embeds) needs its host in the matching CSP directive, or the browser blocks it. Vercel's preview toolbar is blocked too, on preview deployments only.
-- **Cache:** `/assets/*`, `/images/*` and `/icons/*` are immutable for one year (see *Cache immutability* below); `index.html` is always revalidated.
+- **Cache:** `/assets/*`, `/images/*` and `/icons/*` are immutable for one year (see *Cache immutability* below); `index.html` is always revalidated. Markdown twins, llms.txt, robots.txt and sitemap.xml use a one-day browser cache (`#browser-cache-public-text`), so repeat reads from that browser can skip a CDN request. A content update may remain stale in that browser for up to one day. Vercel also caches static files at the edge automatically; an edge cache hit still counts as a CDN Request.
 - **Markdown twins** (`*.md`) are served with `X-Robots-Tag: noindex`: agents read them, search engines index the HTML pages.
-- **After a deploy**, check with `curl -I`: `/about` and /projects/ return 200 with their own `<title>`; `/nope` and /assets/nope.js return 404; /about/index.md carries `X-Robots-Tag: noindex`; `/icons/g-workbench.svg` carries the immutable `Cache-Control`; every response carries `Content-Security-Policy`.
+- **After a deploy**, check with `curl -I`: `/about` and `/projects` return 200 with their own `<title>` and /about/ redirects to /about; /nope and /assets/nope.js return 404; /about/index.md carries `X-Robots-Tag: noindex` and `Cache-Control: public, max-age=86400`; /llms.txt, /robots.txt and /sitemap.xml carry the same cache header; `/icons/g-workbench.svg` carries the immutable `Cache-Control`; every response carries `Content-Security-Policy`.
 
 ---
 

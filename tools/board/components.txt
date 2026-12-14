@@ -39,7 +39,7 @@
 #             hand, in every plan until `upgrade.py --done <path>`.
 
 component layer:react-vite | d086d1ee0b82b606399ec931ee5c2c57996389f7 | -
-file layer:react-vite | .agents/skills/react-fsd-maintainer/SKILL.md | 40b101df588f8632c13073a5000de07be5c1e463ca7debdfe6244d41043287a8
+file layer:react-vite | .agents/skills/react-fsd-maintainer/SKILL.md | 7cb95266e68f909b1bb059845fe114200d15208f7336470ce6690f46419c2d5b
 item layer:react-vite | tools/board/documents.txt | document | - | 05e1d7309f9c1a39ca140a0a9aeaa8ffdb57018014a252a7eb7651873d7477f4
 item layer:react-vite | tools/board/documents.txt | document | - | 07df23320c3b7c7f9b854594bfb1621e3fefa79238f9d8e7ebaaf45306849898
 item layer:react-vite | tools/board/documents.txt | document | - | 36d605d0f13340fff6ba755fa1d903953f9e81258582c314510b60c40eb48da2
@@ -84,7 +84,7 @@ file stack:react-fsd | tooling/agent-files/sitemap.ts | kept
 file stack:react-fsd | tooling/agent-files/vitePlugin.test.ts | kept
 file stack:react-fsd | tooling/agent-files/vitePlugin.ts | kept
 file stack:react-fsd | tools/install-pnpm.py | a865a608f5d1aa30a02e837be2819a653e45fd11712433fb71950b5b864c69d7
-file stack:react-fsd | tools/react.sh | f08b0b8cb0835499d9ed92d311d52f0ea170eea19c4dd064098ee3c23d2ac7e6
+file stack:react-fsd | tools/react.sh | c6561dff955c096b7b0c874ee04df511d933f9ab0f00cef0fcd79c833b2eecad
 file stack:react-fsd | tools/stack.txt | 7d98b4ee10be01009a55bce0ebf35540a8beb662c93e65b68989f205809a8924
 file stack:react-fsd | vitest.setup.ts | kept
 

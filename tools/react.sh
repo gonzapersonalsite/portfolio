@@ -33,7 +33,10 @@ case "$action" in
     format-fix) exec pnpm run format ;;
     lint|typecheck) exec pnpm run "$action" ;;
     tests)
-        report="reports/vitest/${TPL_RUN_ID:?use the project launcher}/junit.xml"
+        case "${TPL_RUN_ID:-}" in ''|*[!a-f0-9]*) echo 'Missing or invalid run ID. Use the project launcher.' >&2; exit 2 ;; esac
+        # In the run's own folder, so the launcher removes the report with the run: the one of the
+        # repository's root, since this script works in frontend/.
+        report="/workspace/.dev-runtime/runs/$TPL_RUN_ID/reports/vitest/junit.xml"
         exec python3 "$junit_guard" --forbid-skipped --report "$report" -- \
             pnpm run test --reporter=default --reporter=junit "--outputFile.junit=$report"
         ;;

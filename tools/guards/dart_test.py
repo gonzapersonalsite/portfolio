@@ -38,10 +38,9 @@ and the three guards hold. Requires Python 3.8+ and nothing else.
 """
 import json
 import os
+import shlex
 import subprocess
 import sys
-
-import junit
 
 SEPARATOR = "--"
 REPORT_FLAG = "--report"
@@ -49,7 +48,45 @@ CLEAN_ONLY_FLAG = "--clean-only"
 CHECK_ONLY_FLAG = "--check-only"
 EXIT_CODE_FLAG = "--exit-code"
 USAGE = "uso: python tools/guards/dart_test.py --report <fichero> -- <comando ...>"
+WEAKER = "debil: el informe no cuenta aserciones, asi que vale mas de 0 ejecutados y 0 fallidos"
 START, DONE = "start", "done"
+# From here to shell_line, junit.py's own, copied: a product whose only runner
+# is Dart's carries this guard without junit.py. The board's suite fails when a
+# copy stops matching its original.
+GIT_SECONDS = 30
+SHOWN = 5
+GIT_LOCATION = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY",
+                "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_CEILING_DIRECTORIES", "GIT_DISCOVERY_ACROSS_FILESYSTEM",
+                "GIT_NAMESPACE", "GIT_PREFIX")
+
+
+def tracked_under(path):
+    """The files git versions under a path, [] where git cannot say (no git,
+    no repository): then only reports are ever removed, which is still safe."""
+    environment = {key: value for key, value in os.environ.items() if key not in GIT_LOCATION}
+    try:
+        done = subprocess.run(["git", "ls-files", "-z", "--", path], env=environment, stdin=subprocess.DEVNULL, capture_output=True, timeout=GIT_SECONDS)
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    return [name for name in done.stdout.decode("utf-8", "replace").split("\0") if name] if done.returncode == 0 else []
+
+
+def unsafe_report_path(path, here, tracked):
+    """Why a report path must not be emptied, or '' when it may: the root of
+    the repository (where the gate runs) or a folder that holds it, or one
+    with versioned files. `tracked` lists what git versions under a path."""
+    full, root = os.path.normcase(os.path.abspath(path)), os.path.normcase(os.path.abspath(here))
+    if full == root or root.startswith(full.rstrip(os.sep) + os.sep):
+        return "'%s' es la raiz del repositorio o la contiene: los informes viven en su propia carpeta" % path
+    versioned = tracked(path)
+    if versioned:
+        more = "" if len(versioned) <= SHOWN else " y %d mas" % (len(versioned) - SHOWN)
+        return "'%s' tiene ficheros versionados (%s%s): un informe no se versiona, y vaciar esa ruta los borraria" % (path, ", ".join(versioned[:SHOWN]), more)
+    return ""
+
+
+def shell_line(command):
+    return subprocess.list2cmdline(command) if os.name == "nt" else " ".join(shlex.quote(word) for word in command)
 
 
 def parse_args(argv):
@@ -157,7 +194,7 @@ def guard_lines(counts, problems):
              % ("PASS" if registered else "FAIL", counts["started"], counts["declared"], counts["empty"]),
              "[%s] guard finished: %d con error, %d sin terminar%s" % ("PASS" if finished else "FAIL", counts["crashed"], counts["unfinished"],
                                                                      "" if counts["closed"] else ", y el informe no llega al final del runner"),
-             "[%s] guard silent: %d ejecutados, %d fallidos (%s)" % ("PASS" if silent else "FAIL", counts["ran"], counts["failed"], junit.WEAKER)]
+             "[%s] guard silent: %d ejecutados, %d fallidos (%s)" % ("PASS" if silent else "FAIL", counts["ran"], counts["failed"], WEAKER)]
     return {"lines": lines, "hold": registered and finished and silent}
 
 
@@ -172,7 +209,7 @@ def main(argv):
         return 2
     report = request["report"]
     if request["mode"] in ("run", "clean"):
-        unsafe = junit.unsafe_report_path(report, os.getcwd(), junit.tracked_under)
+        unsafe = unsafe_report_path(report, os.getcwd(), tracked_under)
         if not unsafe and os.path.isdir(report):
             unsafe = "'%s' es un directorio: el informe de este runner es un fichero" % report
         if unsafe:
@@ -185,7 +222,7 @@ def main(argv):
             return 0
     sys.stdout.flush()
     if request["mode"] == "run":
-        code = subprocess.run(junit.shell_line(request["command"]), shell=True, stdin=subprocess.DEVNULL).returncode
+        code = subprocess.run(shell_line(request["command"]), shell=True, stdin=subprocess.DEVNULL).returncode
     else:
         code = request["exit_code"]
     events, problems = [], []

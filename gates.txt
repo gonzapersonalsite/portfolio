@@ -16,11 +16,12 @@
 #   3600 s. The 4 is margin for a machine that slows background processes
 #   down (Windows moves them to slow cores and coarsens their clock).
 # - Past its budget, the watchdog kills the gate and the processes of its
-#   Windows job, or on POSIX of its process group, which a process that opens
-#   a session of its own leaves. What a daemon started for the gate (a Docker
-#   container) is not among them, and the report says only what it checked of
-#   that death. `verify.py` prints the seconds against the budget and how much
-#   the gate grew (x1.00 = as measured).
+#   process group, which a process that opens a session of its own leaves:
+#   the gates run in the scaffold's Linux container, on every host. What a
+#   daemon started for the gate (a Docker container) is not among them, and
+#   the report says only what it checked of that death. `verify.py` prints
+#   the seconds against the budget and how much the gate grew (x1.00 = as
+#   measured).
 # - A gate that comes out TIMEOUT without being hung, and passes again with no
 #   other heavy job running in parallel, has grown: it is measured again, and
 #   its new reference is declared in the same change, with the why in its
@@ -38,8 +39,6 @@
 #   (`#lesson-a-script-error-is-not-red`): the row is refused on every system.
 #   '&&' and the redirections ('2>&1', '>&2', '>', '<') stay; single quotes
 #   protect nothing in cmd.exe; anything else goes into a script of tools/.
-# - The old two-column shape (label | command) still parses, with a warning on
-#   every run; it is being retired.
 # - A label is a name, so it is English.
 #
 # Adding a gate is adding a row; the order is the order of execution: the
@@ -53,10 +52,9 @@ guard finished
 guard registered
 guard silent
 #
-# The three of the scaffold:
-board: tests [harness] | 75.0 | {python} tools/board/test_board.py
-board: build           | 0.1  | {python} tools/board/board.py build
-board: documents       | 0.1  | {python} tools/board/board.py check
+# The two of the scaffold:
+board: build           | 0.5  | {python} tools/board/board.py build
+board: documents       | 3.9  | {python} tools/board/board.py check
 #
 # The product's go here, with the stack layer that brings them: tests, lint,
 # build. Each enters in the change that makes it green.

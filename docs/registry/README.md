@@ -110,7 +110,7 @@ puertas se corrieron al arrancar y al terminar, y su veredicto, con sus cifras.
 | `origin` | opcional | opcional | — | De dónde viene el registro cuando no nació en este repositorio: el repositorio de origen o la plantilla (`agentic-scaffold`). Su fecha es la que tenía allí. |
 
 Los estados, sus reglas y las claves viven como datos en
-`../../tools/board/board.py` (`SCHEMA`, `STATES`); añadir un campo o un estado
+`../../tools/board/board_records.py` (`SCHEMA`, `STATES`); añadir un campo o un estado
 es añadir una fila allí y aquí, y una puerta cruza esta tabla con el esquema.
 
 **El dominio** dice de qué sistema es la regla, no quién la cita: es uno solo,
@@ -185,6 +185,6 @@ página del dominio de lo que se toca.
 Los registros con `origin` no nacieron aquí: son conocimiento que trajo la
 plantilla, ya pagado en otro repositorio, y conservan la fecha de su origen. La
 historia de este repositorio empieza con la decisión de adopción que escribe
-`../../tools/board/adopt.py` el día que se instancia, y con la entrega de esa
-parte; la de la plantilla no viaja con ella, y por eso el mismo script vacía el
-veredicto y los derivados que la plantilla traía fechados.
+el catálogo el día que se instancia el andamio, y con la entrega de esa parte;
+la de la plantilla no viaja con ella, y por eso la herramienta de adopción del
+catálogo vacía el veredicto y los derivados que la plantilla traía fechados.

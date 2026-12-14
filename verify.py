@@ -16,7 +16,6 @@ Requires Python 3.8+ and nothing else.
 """
 import contextlib
 import errno
-import functools
 import hashlib
 import json
 import math
@@ -28,7 +27,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import types
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 GATES_FILE = "gates.txt"
@@ -49,7 +47,7 @@ DERIVED_GATE = "board: build"
 # them with these constants.
 REFERENCE_FACTOR = 4
 BUDGET_FLOOR_SECONDS = 60
-# The budget of a gate that declares no reference ('-', or a two-column row).
+# The budget of a gate that declares no reference ('-').
 DEFAULT_BUDGET_SECONDS = 120
 # A reference above this is a typo, or a way of switching the watchdog off.
 MAX_REFERENCE_SECONDS = 3600
@@ -57,7 +55,8 @@ NO_REFERENCE = "-"
 # How long a kill may take before the report says it did not happen.
 KILL_WAIT_SECONDS = 30
 KILL_POLL_SECONDS = 0.05
-# A single wait on Windows is not interruptible: Ctrl+C reaches us between slices.
+# A wait is taken in slices: a stop that does not wake it, as one that another
+# thread raises, is acted on between two of them.
 WAIT_SLICE_SECONDS = 0.25
 # Windows refuses to replace a file that another program holds open (a board
 # check reading it, an editor, an antivirus); they hold it for a moment, so the
@@ -84,12 +83,9 @@ INTERRUPTED_EXIT = 130
 # exits with this code, which tools that run verify.py tell apart from red.
 REFUSED_EXIT = 3
 LOCK_NAME = "verify-%s.lock"
-# The locked byte lies past the owner's line: on Windows a locked range cannot
-# be read, and the refusal quotes that line.
-LOCK_OFFSET = 1 << 20
 # A daemon the gate asks to start something (dockerd and its containers) is
-# outside the gate's job or process group on every system: a kill's report says
-# so, because a container was seen running long after a gate's tree was dead.
+# outside the gate's process group: a kill's report says so, because a
+# container was seen running long after a gate's tree was dead.
 OUTSIDE_THE_TREE = "lo que un daemon arranco para ella (un contenedor de Docker) esta fuera y no se comprobo"
 # The verdict of one gate, as the report prints it and verdict.txt keeps it.
 GREEN, RED, TIMEOUT = "GREEN", "RED", "TIMEOUT"
@@ -102,7 +98,8 @@ STOP_SIGNALS = ("SIGTERM", "SIGHUP")
 # without them: one whose tests make a repository of their own would run git
 # against the caller's. The board's own git calls leave them out too.
 GIT_LOCATION = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY",
-                "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE")
+                "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_CEILING_DIRECTORIES", "GIT_DISCOVERY_ACROSS_FILESYSTEM",
+                "GIT_NAMESPACE", "GIT_PREFIX")
 USAGE = ("uso: python verify.py                       todas las puertas; escribe el veredicto si cambia\n"
          "     python verify.py -- <etiqueta> [...]   solo esas, para iterar; no escribe el veredicto")
 RUNTIME_DIR = ".dev-runtime"
@@ -140,7 +137,8 @@ class TreeBusy(Exception):
 
 
 class TreeUnavailable(Exception):
-    """This platform's way of holding a whole process tree cannot be used here."""
+    """This system gives no way of holding a gate's whole process tree; the
+    message says where the gates run."""
 
 # ----------------------------------------------------------------- gates.txt
 
@@ -175,18 +173,11 @@ def parse_reference(text, number):
         value = float("nan")
     if not math.isfinite(value) or value <= 0:
         raise GatesFileError("gates.txt:%d: '%s' no son segundos de referencia: un numero positivo, o '%s' si no estan medidos"
-                             " (una fila antigua cuyo comando lleva '|' necesita la columna)" % (number, text, NO_REFERENCE))
+                             % (number, text, NO_REFERENCE))
     if value > MAX_REFERENCE_SECONDS:
         raise GatesFileError("gates.txt:%d: %g segundos de referencia pasan del maximo de %d: un vigilante con ese tope ya no vigila"
                              % (number, value, MAX_REFERENCE_SECONDS))
     return value
-
-
-def is_reference_column(middle):
-    """The middle of a three-field row is the reference column when it has no
-    spaces (a two-column row's command has them) or starts like a number, so a
-    malformed reference ('5 s') is reported instead of becoming a command."""
-    return not any(c.isspace() for c in middle) or middle[0].isdigit() or middle[0] == "."
 
 
 def local_script(match):
@@ -235,20 +226,16 @@ def chaining_operator(command):
 
 def parse_gate_row(line, number, python):
     """'label | reference seconds | command', the label tagged '[harness]' when
-    the gate is a test runner. The two-column form of the previous version
-    ('label | command') still parses, as legacy. In both, the command is one
-    command: one that chains another (chaining_operator) is refused."""
-    if "|" not in line:
-        raise GatesFileError("gates.txt:%d: se esperaba 'etiqueta | segundos de referencia | comando' o '%s <nombre>'" % (number, GUARD_KEY))
+    the gate is a test runner. The command is one command: one that chains
+    another (chaining_operator) is refused."""
     parts = line.split("|", 2)
+    if len(parts) != 3:
+        raise GatesFileError("gates.txt:%d: se esperaba 'etiqueta | segundos de referencia | comando' o '%s <nombre>'" % (number, GUARD_KEY))
     label, harness = split_tag(parts[0].strip(), number)
-    middle = parts[1].strip() if len(parts) == 3 else None
+    middle = parts[1].strip()
     if middle == "":
         raise GatesFileError("gates.txt:%d: la columna de segundos de referencia esta vacia: un numero, o '%s'" % (number, NO_REFERENCE))
-    if middle is not None and is_reference_column(middle):
-        reference, command, legacy = parse_reference(middle, number), parts[2].strip(), False
-    else:
-        reference, command, legacy = None, line.split("|", 1)[1].strip(), True
+    reference, command = parse_reference(middle, number), parts[2].strip()
     if not label or not command:
         raise GatesFileError("gates.txt:%d: etiqueta o comando vacio" % number)
     chained = chaining_operator(command)
@@ -257,7 +244,7 @@ def parse_gate_row(line, number, python):
                              " (#lesson-a-script-error-is-not-red): '&&' y las redirecciones valen, y lo demas va en un script de tools/"
                              % (number, CHAINING_SAID.get(chained, chained)))
     return {"label": label, "command": expand(command, python), "raw": command, "harness": harness, "reference": reference,
-            "budget": budget_seconds(reference), "legacy": legacy, "line": number}
+            "budget": budget_seconds(reference), "line": number}
 
 
 def guard_row(line):
@@ -283,9 +270,6 @@ def parse_gates(text, python):
         if gate["label"] in seen:
             raise GatesFileError("gates.txt:%d: la etiqueta '%s' ya es la de la fila %d: una etiqueta nombra UNA puerta" % (number, gate["label"], seen[gate["label"]]))
         seen[gate["label"]] = number
-        if gate["legacy"]:
-            warnings.append("gates.txt:%d usa la forma antigua 'etiqueta | comando', que esta en retirada:"
-                            " anade la columna de segundos de referencia ('%s' si no estan medidos)" % (number, NO_REFERENCE))
         gates.append(gate)
     harnesses = [gate for gate in gates if gate["harness"]]
     if harnesses and not guards:
@@ -306,31 +290,14 @@ def read_gates(root=ROOT):
 
 # ----------------------------------------------------------------- process trees
 #
-# A tree is how one platform starts a gate so that everything the gate starts
-# can be killed with it, and what can be CHECKED afterwards. Each has:
+# A tree is how a gate is started so that everything the gate starts can be
+# killed with it, and what can be CHECKED afterwards. The gates run in the
+# scaffold's Linux container, so there is one, the process group; tests hand
+# run_gate another through `make_tree`. Each has:
 #   launch(command, root, out, err) -> the gate's Popen
 #   terminate(process)              -> what it did, in words
 #   emptied(deadline)               -> True only when it saw nothing of the tree alive
 #   close(process)                  -> lets go of what it holds
-
-CREATE_SUSPENDED = 0x00000004
-JOB_LIMIT_ACTIVE_PROCESS = 0x00000008
-JOB_LIMIT_KILL_ON_JOB_CLOSE = 0x00002000
-JOB_INFO_BASIC_ACCOUNTING = 1
-JOB_INFO_BASIC_PROCESS_ID_LIST = 3
-JOB_INFO_EXTENDED_LIMITS = 9
-PROCESS_TERMINATE = 0x0001
-PROCESS_SET_QUOTA = 0x0100
-PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
-SYNCHRONIZE = 0x00100000
-THREAD_SUSPEND_RESUME = 0x0002
-SNAPSHOT_THREADS = 0x00000004
-RESUME_FAILED = 0xFFFFFFFF
-ERROR_INVALID_PARAMETER = 87
-ERROR_MORE_DATA = 234
-WAIT_OBJECT_0 = 0
-WAIT_TIMEOUT = 0x00000102
-
 
 def without_git_location(environment):
     """The environment without GIT_LOCATION: git started with it finds the
@@ -341,275 +308,9 @@ def without_git_location(environment):
 def start(command, root, out, err, **platform):
     """Output goes to FILES, never pipes: a child that outlives the gate keeps
     a pipe open and the reader waits for it, so a gate that exits would read as
-    hung. No new process group on Windows: that would cut the gate off from
-    the console's Ctrl+C."""
+    hung."""
     return subprocess.Popen(command, cwd=root, shell=True, env=without_git_location(os.environ), stdin=subprocess.DEVNULL,
                             stdout=out, stderr=err, **platform)
-
-
-@functools.lru_cache(maxsize=None)
-def win32():
-    """kernel32 with the job and thread calls this file makes, typed once."""
-    import ctypes
-    from ctypes import wintypes
-
-    class IoCounters(ctypes.Structure):
-        _fields_ = [(name, ctypes.c_ulonglong) for name in ("ReadOperationCount", "WriteOperationCount", "OtherOperationCount",
-                                                             "ReadTransferCount", "WriteTransferCount", "OtherTransferCount")]
-
-    class BasicLimits(ctypes.Structure):
-        _fields_ = [("PerProcessUserTimeLimit", ctypes.c_int64), ("PerJobUserTimeLimit", ctypes.c_int64), ("LimitFlags", wintypes.DWORD),
-                    ("MinimumWorkingSetSize", ctypes.c_size_t), ("MaximumWorkingSetSize", ctypes.c_size_t),
-                    ("ActiveProcessLimit", wintypes.DWORD), ("Affinity", ctypes.c_size_t), ("PriorityClass", wintypes.DWORD),
-                    ("SchedulingClass", wintypes.DWORD)]
-
-    class ExtendedLimits(ctypes.Structure):
-        _fields_ = [("BasicLimitInformation", BasicLimits), ("IoInfo", IoCounters), ("ProcessMemoryLimit", ctypes.c_size_t),
-                    ("JobMemoryLimit", ctypes.c_size_t), ("PeakProcessMemoryUsed", ctypes.c_size_t), ("PeakJobMemoryUsed", ctypes.c_size_t)]
-
-    class Accounting(ctypes.Structure):
-        _fields_ = [("TotalUserTime", ctypes.c_int64), ("TotalKernelTime", ctypes.c_int64), ("ThisPeriodTotalUserTime", ctypes.c_int64),
-                    ("ThisPeriodTotalKernelTime", ctypes.c_int64), ("TotalPageFaultCount", wintypes.DWORD), ("TotalProcesses", wintypes.DWORD),
-                    ("ActiveProcesses", wintypes.DWORD), ("TotalTerminatedProcesses", wintypes.DWORD)]
-
-    class ThreadEntry(ctypes.Structure):
-        _fields_ = [("dwSize", wintypes.DWORD), ("cntUsage", wintypes.DWORD), ("th32ThreadID", wintypes.DWORD),
-                    ("th32OwnerProcessID", wintypes.DWORD), ("tpBasePri", wintypes.LONG), ("tpDeltaPri", wintypes.LONG), ("dwFlags", wintypes.DWORD)]
-
-    def process_id_list(capacity):
-        class ProcessIdList(ctypes.Structure):
-            _fields_ = [("NumberOfAssignedProcesses", wintypes.DWORD),
-                        ("NumberOfProcessIdsInList", wintypes.DWORD),
-                        ("ProcessIdList", ctypes.c_size_t * capacity)]
-        return ProcessIdList()
-
-    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
-    handle, boolean, dword = wintypes.HANDLE, wintypes.BOOL, wintypes.DWORD
-    for name, restype, argtypes in (("CreateJobObjectW", handle, [ctypes.c_void_p, wintypes.LPCWSTR]),
-                                    ("SetInformationJobObject", boolean, [handle, ctypes.c_int, ctypes.c_void_p, dword]),
-                                    ("QueryInformationJobObject", boolean, [handle, ctypes.c_int, ctypes.c_void_p, dword, ctypes.c_void_p]),
-                                    ("AssignProcessToJobObject", boolean, [handle, handle]),
-                                    ("IsProcessInJob", boolean, [handle, handle, ctypes.POINTER(boolean)]),
-                                    ("TerminateJobObject", boolean, [handle, wintypes.UINT]),
-                                    ("OpenProcess", handle, [dword, boolean, dword]),
-                                    ("OpenThread", handle, [dword, boolean, dword]),
-                                    ("ResumeThread", dword, [handle]),
-                                    ("CreateToolhelp32Snapshot", handle, [dword, dword]),
-                                    ("Thread32First", boolean, [handle, ctypes.c_void_p]),
-                                    ("Thread32Next", boolean, [handle, ctypes.c_void_p]),
-                                    ("WaitForSingleObject", dword, [handle, dword]),
-                                    ("CloseHandle", boolean, [handle])):
-        function = getattr(kernel, name)
-        function.restype, function.argtypes = restype, argtypes
-    return types.SimpleNamespace(kernel=kernel, ctypes=ctypes, ExtendedLimits=ExtendedLimits, Accounting=Accounting,
-                                 ThreadEntry=ThreadEntry, process_id_list=process_id_list, invalid_handle=ctypes.c_void_p(-1).value)
-
-
-def last_error(api):
-    return str(api.ctypes.WinError(api.ctypes.get_last_error()))
-
-
-def resume_threads(api, pid):
-    """Resumes a process created suspended. Popen keeps no handle to its first
-    thread, so the threads are found by their owner."""
-    kernel, ctypes = api.kernel, api.ctypes
-    snapshot = kernel.CreateToolhelp32Snapshot(SNAPSHOT_THREADS, 0)
-    if snapshot is None or snapshot == api.invalid_handle:
-        return False
-    resumed = 0
-    try:
-        entry = api.ThreadEntry()
-        entry.dwSize = ctypes.sizeof(entry)
-        more = kernel.Thread32First(snapshot, ctypes.byref(entry))
-        while more:
-            if entry.th32OwnerProcessID == pid:
-                thread = kernel.OpenThread(THREAD_SUSPEND_RESUME, False, entry.th32ThreadID)
-                if thread:
-                    if kernel.ResumeThread(thread) != RESUME_FAILED:
-                        resumed += 1
-                    kernel.CloseHandle(thread)
-            more = kernel.Thread32Next(snapshot, ctypes.byref(entry))
-    finally:
-        kernel.CloseHandle(snapshot)
-    return resumed > 0
-
-
-class JobTree:
-    """Windows. The gate runs inside a job object: everything it starts belongs
-    to the job even after its parent exited, and the job counts how many are
-    alive. The gate is created suspended and joins the job before it runs an
-    instruction, so nothing it starts is born outside. Closing the last handle
-    kills what the job holds, so a verify that dies abruptly takes its gate
-    with it. What a daemon starts when the gate asks it (a Docker container)
-    is the daemon's, not the gate's: no job holds it."""
-
-    scope = "job de Windows"
-
-    def __init__(self):
-        self.api, self.killed, self.members = win32(), False, []
-        self.job = self.api.kernel.CreateJobObjectW(None, None)
-        if not self.job:
-            raise TreeUnavailable("CreateJobObject fallo: %s" % last_error(self.api))
-        if not self.set_job_limits(JOB_LIMIT_KILL_ON_JOB_CLOSE):
-            reason = last_error(self.api)
-            self.api.kernel.CloseHandle(self.job)
-            raise TreeUnavailable("el job no acepta matar lo suyo al cerrarse: %s" % reason)
-
-    def set_job_limits(self, flags, active_limit=0):
-        """Sets the job's limits to `flags`, JOB_LIMIT_* values or'ed together
-        (0 clears them); with JOB_LIMIT_ACTIVE_PROCESS, at most `active_limit`
-        of its processes may be alive. True when Windows took them."""
-        limits = self.api.ExtendedLimits()
-        limits.BasicLimitInformation.LimitFlags = flags
-        limits.BasicLimitInformation.ActiveProcessLimit = active_limit
-        return bool(self.api.kernel.SetInformationJobObject(self.job, JOB_INFO_EXTENDED_LIMITS, self.api.ctypes.byref(limits),
-                                                            self.api.ctypes.sizeof(limits)))
-
-    def join(self, pid):
-        """'' when the process joined the job, or why it did not."""
-        kernel = self.api.kernel
-        handle = kernel.OpenProcess(PROCESS_SET_QUOTA | PROCESS_TERMINATE, False, pid)
-        if not handle:
-            return "OpenProcess fallo: %s" % last_error(self.api)
-        try:
-            if not kernel.AssignProcessToJobObject(self.job, handle):
-                return "AssignProcessToJobObject fallo: %s" % last_error(self.api)
-        finally:
-            kernel.CloseHandle(handle)
-        return ""
-
-    def launch(self, command, root, out, err):
-        process = start(command, root, out, err, creationflags=CREATE_SUSPENDED)
-        refused = self.join(process.pid)
-        if refused:
-            # It never ran an instruction: starting it again another way is safe.
-            process.kill()
-            process.wait(timeout=KILL_WAIT_SECONDS)
-            raise TreeUnavailable("la puerta no pudo entrar en un job de Windows: %s" % refused)
-        if not resume_threads(self.api, process.pid):
-            reason = last_error(self.api)
-            self.terminate(process)
-            process.wait(timeout=KILL_WAIT_SECONDS)
-            raise OSError("la puerta se creo suspendida y no se pudo reanudar: %s" % reason)
-        return process
-
-    def _listed(self):
-        capacity = 1
-        while True:
-            listing = self.api.process_id_list(capacity)
-            if self.api.kernel.QueryInformationJobObject(self.job, JOB_INFO_BASIC_PROCESS_ID_LIST, self.api.ctypes.byref(listing),
-                                                         self.api.ctypes.sizeof(listing), None):
-                return listing.ProcessIdList[:listing.NumberOfProcessIdsInList]
-            if self.api.ctypes.get_last_error() != ERROR_MORE_DATA:
-                return None
-            capacity = max(capacity + 1, listing.NumberOfAssignedProcesses)
-
-    def _open_member(self, pid):
-        kernel, ctypes = self.api.kernel, self.api.ctypes
-        handle = kernel.OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
-        if not handle:
-            return None if ctypes.get_last_error() == ERROR_INVALID_PARAMETER else False
-        member = ctypes.wintypes.BOOL()
-        if not kernel.IsProcessInJob(handle, self.job, ctypes.byref(member)):
-            kernel.CloseHandle(handle)
-            return False
-        if member.value:
-            return handle
-        kernel.CloseHandle(handle)
-        return None
-
-    def _close_members(self):
-        for member in self.members:
-            if member:
-                self.api.kernel.CloseHandle(member)
-        self.members = []
-
-    def terminate(self, process):
-        self.killed = True
-        self._close_members()
-        self.set_job_limits(JOB_LIMIT_KILL_ON_JOB_CLOSE | JOB_LIMIT_ACTIVE_PROCESS, active_limit=1)
-        pids = self._listed()
-        if pids is None:
-            self.members = [False]
-        else:
-            for pid in pids:
-                member = self._open_member(pid)
-                if member is not None:
-                    self.members.append(member)
-        if not self.api.kernel.TerminateJobObject(self.job, 1):
-            return "TerminateJobObject fallo: %s" % last_error(self.api)
-        return "TerminateJobObject"
-
-    def active(self):
-        info = self.api.Accounting()
-        if not self.api.kernel.QueryInformationJobObject(self.job, JOB_INFO_BASIC_ACCOUNTING, self.api.ctypes.byref(info),
-                                                         self.api.ctypes.sizeof(info), None):
-            return None
-        return info.ActiveProcesses
-
-    def _members_stopped(self):
-        for member in self.members:
-            if not member:
-                return None
-            ended = self.api.kernel.WaitForSingleObject(member, 0)
-            if ended == WAIT_TIMEOUT:
-                return False
-            if ended != WAIT_OBJECT_0:
-                return None
-        return True
-
-    def emptied(self, deadline):
-        while True:
-            stopped = self._members_stopped()
-            active = self.active() if stopped else None
-            if stopped and active == 0:
-                return True
-            if stopped is None or (stopped and active is None) or time.monotonic() >= deadline:
-                return False
-            time.sleep(KILL_POLL_SECONDS)
-
-    def close(self, process=None):
-        """A gate that exited on its own leaves what it started alive, as on
-        POSIX: a daemon it started on purpose is its business. If clearing the
-        flag fails, closing errs on the side of killing."""
-        self._close_members()
-        if process is not None and not self.killed and process.poll() is not None:
-            self.set_job_limits(0)
-        self.api.kernel.CloseHandle(self.job)
-
-
-def taskkill_path():
-    """By absolute path: a 'taskkill' earlier on PATH must not decide a kill."""
-    system = os.environ.get("SystemRoot") or os.environ.get("windir")
-    return os.path.join(system, "System32", "taskkill.exe") if system else "taskkill"
-
-
-class TaskkillTree:
-    """Windows without a job (one could not be made or joined here). taskkill
-    walks the tree by parent links, so a descendant whose parent already
-    exited is out of its reach: this tree is never confirmed dead."""
-
-    scope = "arbol segun taskkill"
-
-    def __init__(self, why):
-        self.why = why
-
-    def launch(self, command, root, out, err):
-        return start(command, root, out, err)
-
-    def terminate(self, process):
-        try:
-            done = subprocess.run([taskkill_path(), "/F", "/T", "/PID", str(process.pid)], stdin=subprocess.DEVNULL,
-                                  capture_output=True, timeout=KILL_WAIT_SECONDS)
-        except (OSError, subprocess.TimeoutExpired) as error:
-            return "taskkill no pudo correr: %s (sin job: %s)" % (error, self.why)
-        return "taskkill salio con %d, y no ve a los huerfanos (sin job: %s)" % (done.returncode, self.why)
-
-    def emptied(self, deadline):
-        return False
-
-    def close(self, process=None):
-        """It holds nothing."""
 
 
 def stat_fields(text):
@@ -697,25 +398,28 @@ class GroupTree:
         """It holds nothing: the group dies with its last member."""
 
 
+def tree_problem(system=None):
+    """Why this system cannot hold a gate's process tree, or '' when it can:
+    the gates run in the scaffold's Linux container, which the launcher
+    starts, and a system without process groups (Windows) has no tree to kill
+    a hung gate with."""
+    if (os.name if system is None else system) == "posix":
+        return ""
+    return "las puertas corren en el contenedor Linux del andamio, no en este sistema: lanza la verificacion mediante ./dev verify o .\\dev.cmd verify"
+
+
 def open_tree():
-    """The way this platform holds a gate's whole tree: a job on Windows, or
-    taskkill when no job can be made here (no ctypes, an old Windows)."""
-    if os.name != "nt":
-        return GroupTree()
-    try:
-        return JobTree()
-    except (TreeUnavailable, OSError, ImportError, AttributeError) as error:
-        return TaskkillTree(str(error))
+    """The process group a gate runs in; TreeUnavailable where there is none."""
+    problem = tree_problem()
+    if problem:
+        raise TreeUnavailable(problem)
+    return GroupTree()
 
 
 def launch_watched(command, root, out, err, make_tree):
     tree = make_tree()
     try:
         return tree, tree.launch(command, root, out, err)
-    except TreeUnavailable as why:
-        tree.close()
-        fallback = TaskkillTree(str(why))
-        return fallback, fallback.launch(command, root, out, err)
     except BaseException:
         tree.close()
         raise
@@ -736,8 +440,8 @@ def wait_within(process, budget):
 
 
 def kill_tree(process, tree):
-    """Kills the gate and the processes of its tree (its job or its process
-    group, never what a daemon started for it), and reports only what it
+    """Kills the gate and the processes of its tree (its process group,
+    never what a daemon started for it), and reports only what it
     checked: 'tree' when the tree saw nothing of it left alive, 'gone' when at
     least the gate itself is dead, 'exited' when the gate had already exited on
     its own (a console's Ctrl+C reaches it too)."""
@@ -776,7 +480,7 @@ def run_gate(command, budget, root=ROOT, make_tree=open_tree):
     with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
         try:
             tree, process = launch_watched(command, root, out, err, make_tree)
-        except (OSError, ValueError, subprocess.SubprocessError) as error:
+        except (OSError, ValueError, subprocess.SubprocessError, TreeUnavailable) as error:
             return {"timed_out": False, "code": -1, "lines": ["no se pudo lanzar la puerta: %s" % error],
                     "seconds": time.monotonic() - started, "budget": budget, "kill": None}
         try:
@@ -873,27 +577,18 @@ def lock_path(root, git_dir):
     return os.path.join(git_dir or tempfile.gettempdir(), LOCK_NAME % key)
 
 
-def lock_byte(handle):
+def lock_file(handle):
     """An operating system lock, which the system drops when its process dies:
     a run that was killed leaves nothing to clean up. OSError when another
-    process holds it."""
-    if os.name == "nt":
-        import msvcrt
-        handle.seek(LOCK_OFFSET)
-        msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
-    else:
-        import fcntl
-        fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    process holds it. fcntl is imported here because the board loads this
+    module on a Windows host, where there is none and no gate runs."""
+    import fcntl
+    fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
 
 
-def unlock_byte(handle):
-    if os.name == "nt":
-        import msvcrt
-        handle.seek(LOCK_OFFSET)
-        msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
-    else:
-        import fcntl
-        fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+def unlock_file(handle):
+    import fcntl
+    fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
 
 
 def owner_of(path):
@@ -914,7 +609,7 @@ def take_lock(path):
     except OSError as error:
         raise TreeBusy("no se puede crear el cerrojo de verificacion %s (%s)" % (path, error.strerror or error))
     try:
-        lock_byte(handle)
+        lock_file(handle)
     except OSError:
         handle.close()
         raise TreeBusy("otra verificacion corre sobre este arbol y retiene su cerrojo%s: %s" % (owner_of(path), path))
@@ -927,7 +622,7 @@ def take_lock(path):
 
 def release_lock(handle):
     try:
-        unlock_byte(handle)
+        unlock_file(handle)
     finally:
         handle.close()
 
@@ -1425,6 +1120,10 @@ def main(argv, root=ROOT):
     run_id = request.get("run_id", "")
     if mode == "emit-plan":
         return emit_plan(gates, filter_labels, listing["guards"], root, run_id)
+    unavailable = tree_problem()
+    if unavailable:
+        print("RESULT: %s" % unavailable)
+        return 2
     if mode == "run-step":
         with stop_signals():
             return run_planned_step(gates, root, run_id, request["step_index"])

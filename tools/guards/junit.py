@@ -5,7 +5,7 @@ It is the adapter of any runner that writes that format: Gradle, Maven
 Surefire, pytest (--junitxml), Vitest and Jest (with a junit reporter), Karma
 (with karma-junit-reporter).
 
-    python tools/guards/junit.py [--forbid-skipped] --report <file or directory> [--report ...] -- <command ...>
+    python tools/guards/junit.py [--forbid-skipped] [--forbid-repeated] [--require-assertions] --report <file or directory> [--report ...] -- <command ...>
 
 Before the command runs, the reports a previous run left are removed, so none
 passes for this one: the XML files whose root is a test suite, the named file
@@ -18,7 +18,9 @@ the system's shell, from where the gate runs; it is bounded by the budget
 verify.py gives the gate. Then every report is read:
 
 - `guard registered`: the test cases the reports list against the tests their
-  suites declare, and at least one.
+  suites declare, and at least one. Where a suite does not declare its total
+  there is nothing to compare, and the weaker guard is printed as such: at
+  least one test case is listed.
 - `guard finished`: no test case ended in <error>: it crashed instead of
   failing an assertion.
 - `guard silent`: where the report counts the assertions of each test case (an
@@ -32,7 +34,15 @@ listed and does not run: beside cases that ran it changes nothing, and a
 report whose every case is skipped fails `guard silent`, since none ran. With
 `--forbid-skipped`, which a gate row opts into, any skipped case makes the
 verdict red and the skipped cases are named: Vitest writes one for it.skip,
-describe.skip, it.todo, ctx.skip and a skip in the options object. Requires
+describe.skip, it.todo, ctx.skip and a skip in the options object. With
+`--forbid-repeated`, which a row opts into when its runner gives every case a
+name of its own, a case that repeats the class and the name of another one of
+its suite makes the verdict red and is named; without it such cases are read
+as any other, because some runners write them by design (Vitest and Jest, for
+the rows of an it.each whose title does not use them). With
+`--require-assertions`, which a row opts into when its runner writes both, no
+guard is read in its weaker form: a report that does not count assertions, or
+a suite that does not declare its total, makes the verdict red. Requires
 Python 3.8+ and nothing else.
 """
 import os
@@ -44,10 +54,14 @@ import xml.etree.ElementTree as ElementTree
 SEPARATOR = "--"
 REPORT_FLAG = "--report"
 FORBID_SKIPPED_FLAG = "--forbid-skipped"
+FORBID_REPEATED_FLAG = "--forbid-repeated"
+REQUIRE_ASSERTIONS_FLAG = "--require-assertions"
+# What a row opts into, by the name the request gives it.
+SWITCHES = {FORBID_SKIPPED_FLAG: "forbid_skipped", FORBID_REPEATED_FLAG: "forbid_repeated", REQUIRE_ASSERTIONS_FLAG: "require_assertions"}
 CLEAN_ONLY_FLAG = "--clean-only"
 CHECK_ONLY_FLAG = "--check-only"
 EXIT_CODE_FLAG = "--exit-code"
-USAGE = "uso: python tools/guards/junit.py [--forbid-skipped] --report <fichero o directorio> [--report ...] -- <comando ...>"
+USAGE = "uso: python tools/guards/junit.py [--forbid-skipped] [--forbid-repeated] [--require-assertions] --report <fichero o directorio> [--report ...] -- <comando ...>"
 WEAKER = "debil: el informe no cuenta aserciones, asi que vale mas de 0 ejecutados y 0 fallidos"
 # The root elements of a JUnit XML report, with any namespace dropped.
 REPORT_ROOTS = ("testsuite", "testsuites")
@@ -56,12 +70,12 @@ SHOWN = 5
 
 
 def refused_request(error):
-    return {"reports": [], "command": [], "forbid_skipped": False, "mode": "run", "exit_code": 0, "error": error}
+    return {"reports": [], "command": [], **dict.fromkeys(SWITCHES.values(), False), "mode": "run", "exit_code": 0, "error": error}
 
 
 def parse_args(argv):
-    """The report paths, whether a skipped case is forbidden, mode ('run',
-    'clean', or 'check'), and the command, or an error in words."""
+    """The report paths, what the row opts into (SWITCHES), the mode ('run',
+    'clean' or 'check') and the command, or an error in words."""
     if SEPARATOR not in argv and CLEAN_ONLY_FLAG not in argv and CHECK_ONLY_FLAG not in argv:
         return refused_request("falta '%s' antes del comando" % SEPARATOR)
     if SEPARATOR in argv:
@@ -69,10 +83,10 @@ def parse_args(argv):
         options, command = argv[:cut], argv[cut + 1:]
     else:
         options, command = list(argv), []
-    reports, forbid_skipped, mode, exit_code, has_exit = [], False, "run", 0, False
+    reports, switches, mode, exit_code, has_exit = [], dict.fromkeys(SWITCHES.values(), False), "run", 0, False
     while options:
-        if options[0] == FORBID_SKIPPED_FLAG:
-            forbid_skipped, options = True, options[1:]
+        if options[0] in SWITCHES:
+            switches[SWITCHES[options[0]]], options = True, options[1:]
             continue
         if options[0] == CLEAN_ONLY_FLAG:
             if mode != "run":
@@ -107,7 +121,7 @@ def parse_args(argv):
             return refused_request("hace falta al menos un %s" % REPORT_FLAG)
         if mode == "clean" and has_exit:
             return refused_request("%s solo se usa con %s" % (EXIT_CODE_FLAG, CHECK_ONLY_FLAG))
-    return {"reports": reports, "command": command, "forbid_skipped": forbid_skipped, "mode": mode, "exit_code": exit_code, "error": ""}
+    return {"reports": reports, "command": command, **switches, "mode": mode, "exit_code": exit_code, "error": ""}
 
 
 def root_tag(path):
@@ -182,10 +196,11 @@ def case_name(case):
 def counts_of(texts):
     """What a set of JUnit XML reports say. A suite's 'tests' counts as
     declared only in the suites that hold test cases themselves, so a nested
-    report is not counted twice. 'skipped_cases' names the skipped ones, and
-    'problems' what could not be read."""
-    counts = {"listed": 0, "declared": 0, "declares": True, "failed": 0, "crashed": 0, "skipped": 0, "skipped_cases": [], "ran": 0,
-              "with_checks": 0, "counts_checks": True, "problems": []}
+    report is not counted twice. 'skipped_cases' names the skipped ones,
+    'repeated_cases' the ones that repeat the class and the name of another
+    case of their suite, and 'problems' what could not be read."""
+    counts = {"listed": 0, "declared": 0, "declares": True, "failed": 0, "crashed": 0, "skipped": 0, "skipped_cases": [], "repeated_cases": [],
+              "ran": 0, "with_checks": 0, "counts_checks": True, "problems": []}
     for name, text in texts:
         try:
             root = ElementTree.fromstring(text)
@@ -200,10 +215,37 @@ def counts_of(texts):
             cases = suite.findall("testcase")
             if not cases:
                 continue
-            if suite.get("tests", "").isdigit():
+            if suite.get("tests", "").isascii() and suite.get("tests", "").isdigit():
                 counts["declared"] += int(suite.get("tests"))
             else:
                 counts["declares"] = False
+            suite_identities = set()
+            suite_failed = suite_crashed = suite_skipped = 0
+            for case in cases:
+                tc_name = case.get("name", "")
+                identity = (case.get("classname", ""), tc_name)
+                if not tc_name.strip():
+                    counts["problems"].append("%s contiene un testcase sin nombre" % name)
+                elif identity in suite_identities:
+                    counts["repeated_cases"].append(case_name(case))
+                else:
+                    suite_identities.add(identity)
+                if case.find("skipped") is not None:
+                    suite_skipped += 1
+                else:
+                    if case.find("failure") is not None:
+                        suite_failed += 1
+                    if case.find("error") is not None:
+                        suite_crashed += 1
+            for attr, actual, label in (("errors", suite_crashed, "errores"),
+                                        ("failures", suite_failed, "fallos"),
+                                        ("skipped", suite_skipped, "saltados")):
+                raw_attr = suite.get(attr)
+                if raw_attr is not None:
+                    if not raw_attr.isascii() or not raw_attr.isdigit():
+                        counts["problems"].append("%s declara %s='%s' no numerico en testsuite" % (name, attr, raw_attr))
+                    elif int(raw_attr) > actual:
+                        counts["problems"].append("%s declara %s %s en testsuite pero solo %d en testcase" % (name, raw_attr, label, actual))
         for case in root.iter("testcase"):
             counts["listed"] += 1
             if case.find("skipped") is not None:
@@ -214,28 +256,34 @@ def counts_of(texts):
             counts["failed"] += 1 if case.find("failure") is not None else 0
             counts["crashed"] += 1 if case.find("error") is not None else 0
             checks = case.get("assertions", "")
-            if not checks.isdigit():
+            if not checks.isascii() or not checks.isdigit():
                 counts["counts_checks"] = False
             elif int(checks) > 0:
                 counts["with_checks"] += 1
     return counts
 
 
-def guard_lines(counts):
+def guard_lines(counts, require_assertions=False):
     """The three guards by their canonical names, [PASS] or [FAIL], and whether all hold."""
     declared = counts["declared"] if counts["declares"] else counts["listed"]
     registered = counts["listed"] > 0 and counts["listed"] == declared and not counts["problems"]
+    untold = "" if counts["declares"] else " (no declaran su total)"
+    if require_assertions and not counts["declares"]:
+        registered, untold = False, " (no declaran su total, y %s no admite guarda debil)" % REQUIRE_ASSERTIONS_FLAG
     finished = counts["crashed"] == 0 and not counts["problems"]
     if not counts["ran"]:
         silent, said = False, "0 ejecutados: no corrio ningun test"
     elif counts["counts_checks"]:
-        silent = counts["with_checks"] == counts["ran"]
+        silent = counts["with_checks"] == counts["ran"] and not counts["problems"]
         said = "%d ejecutados, %d con al menos una asercion" % (counts["ran"], counts["with_checks"])
+    elif require_assertions:
+        silent = False
+        said = "%d ejecutados, faltan cuentas de aserciones (%s no admite guarda debil)" % (counts["ran"], REQUIRE_ASSERTIONS_FLAG)
     else:
         silent = counts["failed"] == 0
         said = "%d ejecutados, %d fallidos (%s)" % (counts["ran"], counts["failed"], WEAKER)
     lines = ["[%s] guard registered: %d en los informes, %d declarados por sus suites%s"
-             % ("PASS" if registered else "FAIL", counts["listed"], declared, "" if counts["declares"] else " (no declaran su total)"),
+             % ("PASS" if registered else "FAIL", counts["listed"], declared, untold),
              "[%s] guard finished: %d con error" % ("PASS" if finished else "FAIL", counts["crashed"]),
              "[%s] guard silent: %s" % ("PASS" if silent else "FAIL", said)]
     return {"lines": lines, "hold": registered and finished and silent}
@@ -278,16 +326,19 @@ def main(argv):
         counts["problems"].append("el comando no escribio ningun informe en %s" % ", ".join(request["reports"]))
     for problem in counts["problems"]:
         print(problem)
-    guards = guard_lines(counts)
+    guards = guard_lines(counts, require_assertions=request["require_assertions"])
     for line in guards["lines"]:
         print(line)
-    forbidden = counts["skipped_cases"] if request["forbid_skipped"] else []
-    if forbidden:
-        more = "" if len(forbidden) <= SHOWN else " y %d mas" % (len(forbidden) - SHOWN)
-        print("%s: %d tests saltados, y no se admite ninguno: %s%s" % (FORBID_SKIPPED_FLAG, len(forbidden), ", ".join(forbidden[:SHOWN]), more))
-    said = ", %d saltados que %s no admite" % (len(forbidden), FORBID_SKIPPED_FLAG) if forbidden else ""
+    said, refused = "", False
+    for flag, cases, what in ((FORBID_SKIPPED_FLAG, counts["skipped_cases"], "saltados"), (FORBID_REPEATED_FLAG, counts["repeated_cases"], "repetidos")):
+        forbidden = cases if request[SWITCHES[flag]] else []
+        if forbidden:
+            more = "" if len(forbidden) <= SHOWN else " y %d mas" % (len(forbidden) - SHOWN)
+            print("%s: %d tests %s, y no se admite ninguno: %s%s" % (flag, len(forbidden), what, ", ".join(forbidden[:SHOWN]), more))
+            said += ", %d %s que %s no admite" % (len(forbidden), what, flag)
+            refused = True
     print("RESULT: %d tests, %d fallidos, %d con error%s, el comando salio con %d" % (counts["listed"], counts["failed"], counts["crashed"], said, code))
-    return 0 if code == 0 and guards["hold"] and counts["failed"] == 0 and not forbidden else 1
+    return 0 if code == 0 and guards["hold"] and counts["failed"] == 0 and not refused else 1
 
 
 if __name__ == "__main__":

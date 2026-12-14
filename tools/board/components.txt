@@ -63,17 +63,12 @@ item layer:react-vite | .gitignore | ignore | - | 887f42eeae4276a8ba8ed3e14ec656
 item layer:react-vite | .gitignore | ignore | - | f1a9a09b226cf8e98a4286200c5d9ebd5c28924707ac3317947f8ecf06ab167b
 item layer:react-vite | AGENTS.md | skill | - | bb28bd982e9aace3172c57e39bb4fe46a147a970f10b80aa9b82db0dcf4dfb98
 
-component stack:react-fsd | d086d1ee0b82b606399ec931ee5c2c57996389f7 | project=portafolio
-file stack:react-fsd | .dockerignore | 3938ba708be745344d0092ca1dd4eb88d315837e19455601e121af8dea0c9864
-file stack:react-fsd | Dockerfile | 81440479b57ec57f79413507392c6afd0fedc4522b825736cb3f7fdc83f4195e
-file stack:react-fsd | compose.yaml | 3defdfa80e93b3c65ab7e7d74c97657db2dc46eb2a08f105f2b330d202b8d5e8
-file stack:react-fsd | docs/ARCHITECTURE.md | 654535db78a84c79ec1e1accaf2234d09f61f9e6c1ad0b075485300876c88c23
+component stack:react-fsd | 4bf048d0f2a2696c95a9278069a9ecda41a068fd | project=portafolio
 file stack:react-fsd | eslint-fsd-gaps.js | kept
+file stack:react-fsd | eslint-fsd-preset.d.ts | kept
+file stack:react-fsd | eslint-fsd-preset.js | kept
 file stack:react-fsd | eslint-tests.js | kept
-file stack:react-fsd | eslint.config.js | kept
 file stack:react-fsd | eslint.config.test.ts | kept
-file stack:react-fsd | src/shared/api/httpClient.test.ts | kept
-file stack:react-fsd | src/shared/api/httpClient.ts | kept
 file stack:react-fsd | tooling/agent-files/generate.test.ts | kept
 file stack:react-fsd | tooling/agent-files/generate.ts | kept
 file stack:react-fsd | tooling/agent-files/llmsTxt.ts | kept
@@ -86,6 +81,5 @@ file stack:react-fsd | tooling/agent-files/vitePlugin.ts | kept
 file stack:react-fsd | tools/install-pnpm.py | a865a608f5d1aa30a02e837be2819a653e45fd11712433fb71950b5b864c69d7
 file stack:react-fsd | tools/react.sh | c6561dff955c096b7b0c874ee04df511d933f9ab0f00cef0fcd79c833b2eecad
 file stack:react-fsd | tools/stack.txt | 7d98b4ee10be01009a55bce0ebf35540a8beb662c93e65b68989f205809a8924
-file stack:react-fsd | vitest.setup.ts | kept
 
-applied 43ae5a774e1420c0357ecd2cb9c405b67f66e416
+applied 4bf048d0f2a2696c95a9278069a9ecda41a068fd

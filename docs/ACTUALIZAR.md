@@ -5,7 +5,7 @@ una vez. Todos los ejemplos con `sh templates` usan `.\templates.cmd` en
 PowerShell. `sh templates upgrade <instancia>` muestra el plan y su id.
 `--apply <id>` lo aplica y `-h` muestra las opciones. Además del motor, pone al día los componentes que
 la instancia incorporó y que `tools/board/components.txt` registra: cada capa
-que `instantiate.py` le aplicó y las piezas de la plantilla de stack de la que
+que el catálogo le aplicó y las piezas de la plantilla de stack de la que
 se creó. Ese fichero lo escriben las herramientas y nadie lo edita a mano; una
 instancia que no lo tiene solo tiene el motor y se actualiza como siempre.
 

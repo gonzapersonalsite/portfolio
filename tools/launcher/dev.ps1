@@ -599,11 +599,13 @@ function Get-ProjectResources([string]$DockerExe, [string]$Root, [string]$Projec
     return [pscustomobject]@{ Ok = $true; Containers = $cids; Networks = $nids; Error = '' }
 }
 
-function Remove-EphemeralProject([string]$DockerExe, [string]$WorkDir, [string]$ComposeFile, [string]$ProjectName, [hashtable]$Env) {
-    if ($ComposeFile) {
-        $fullCf = if ([System.IO.Path]::IsPathRooted($ComposeFile)) { $ComposeFile } else { Join-Path $WorkDir $ComposeFile }
+function Remove-EphemeralProject([string]$DockerExe, [string]$WorkDir, [string[]]$ComposeFile, [string]$ProjectName, [hashtable]$Env) {
+    foreach ($cf in @($ComposeFile | Where-Object { $_ })) {
+        $fullCf = if ([System.IO.Path]::IsPathRooted($cf)) { $cf } else { Join-Path $WorkDir $cf }
         if (Test-Path -LiteralPath $fullCf) {
-            [void](Invoke-External -FilePath $DockerExe -Arguments @('compose', '-p', $ProjectName, '-f', $fullCf, 'down', '--remove-orphans', '--timeout', '10') -WorkingDirectory $WorkDir -Environment $Env -TimeoutSeconds $TEARDOWN_TIMEOUT)
+            $cfEnv = $Env.Clone()
+            $cfEnv['COMPOSE_IGNORE_ORPHANS'] = 'true'
+            [void](Invoke-External -FilePath $DockerExe -Arguments @('compose', '-p', $ProjectName, '-f', $fullCf, 'down', '--remove-orphans', '--timeout', '10') -WorkingDirectory $WorkDir -Environment $cfEnv -TimeoutSeconds $TEARDOWN_TIMEOUT)
         }
     }
     $res = Get-ProjectResources -DockerExe $DockerExe -Root $WorkDir -ProjectName $ProjectName
@@ -654,7 +656,7 @@ function Test-RequestObserved($DockerExe, $Root, $Barrier) {
     $project = [string](Get-ObjProp $Barrier 'ephemeralProject' '')
     $token = [string](Get-ObjProp $Barrier 'stepToken' '')
     $runId = [string](Get-ObjProp $Barrier 'runId' '')
-    if ($token -match '^[0-9a-f]{16}$') {
+    if ($token -cmatch '^[0-9a-f]{16}$') {
         $marker = Join-Path $Root ".dev-runtime\runs\$runId\started-$token"
         if ([IO.File]::Exists($marker) -and (Read-TextShared $marker).TrimEnd() -ceq $token) { return $true }
         $name = "$project-$token"
@@ -690,7 +692,7 @@ function Finish-StepRequest($DockerExe, $Root, $Path, $Barrier, $Result, $Action
     }
 }
 
-function Resolve-StaleBarrier([string]$DockerExe, [string]$Root, [string]$CheckoutId, [string]$BarrierPath, [string]$ComposeFile, [hashtable]$Env) {
+function Resolve-StaleBarrier([string]$DockerExe, [string]$Root, [string]$CheckoutId, [string]$BarrierPath, [string[]]$ComposeFile, [hashtable]$Env) {
     if (-not (Test-Path -LiteralPath $BarrierPath)) { return $true }
     try {
         $b = Read-JsonFile $BarrierPath
@@ -708,12 +710,12 @@ function Resolve-StaleBarrier([string]$DockerExe, [string]$Root, [string]$Checko
         [Console]::Error.WriteLine("REFUSED: Barrier $BarrierPath belongs to another checkout or has invalid schema; will not touch foreign resources.")
         return $false
     }
-    if (-not ($bProject -is [string]) -or -not ($bProject -match "^tpl-$CheckoutId-r-[0-9a-f]{16}$")) {
+    if (-not ($bProject -is [string]) -or -not ($bProject -cmatch "^tpl-$CheckoutId-r-[0-9a-f]{16}$")) {
         [Console]::Error.WriteLine("REFUSED: Barrier $BarrierPath has invalid ephemeralProject '$bProject'.")
         return $false
     }
     if (-not ($bEngineId -is [string]) -or $bEngineId -cne $script:EngineId -or
-        -not ($bRunId -is [string]) -or $bRunId -notmatch '^[0-9a-f]{16}$' -or $bProject -cne "tpl-$CheckoutId-r-$bRunId") {
+        -not ($bRunId -is [string]) -or $bRunId -cnotmatch '^[0-9a-f]{16}$' -or $bProject -cne "tpl-$CheckoutId-r-$bRunId") {
         [Console]::Error.WriteLine("REFUSED: Inconsistent run identity or Docker engine in $BarrierPath.")
         return $false
     }
@@ -929,6 +931,15 @@ function Invoke-StackAction {
 
 # ------------------------------------------------------------------ Coordinated Verify
 
+# Docker never confirmed this step's create, so the run stops here and nothing downstream reports
+# the step: what it printed is the only account of why, for the person and for the run's folder.
+function Write-UnconfirmedOutput([string]$OutPath, [object[]]$Lines) {
+    $text = (@($Lines) -join "`n")
+    if (-not $text) { return }
+    Write-TextAtomic -Path $OutPath -Text $text
+    [Console]::Error.WriteLine($text)
+}
+
 function Invoke-CoordinatedVerify {
     param(
         [string]$DockerExe,
@@ -959,6 +970,7 @@ function Invoke-CoordinatedVerify {
     $planArgs = Join-ArgList @('verify.py', '--emit-plan', $RunId, $FilterArgs)
     $planRes = Invoke-ScaffoldRun -DockerExe $DockerExe -Root $Root -Scaffold $Scaffold -EphemeralProject $EphemeralProject -RunId $RunId -BaseEnv $BaseEnv -PyArgs $planArgs -TimeoutSeconds 60 -BarrierPath $BarrierPath -BarrierObj $BarrierObj
     if ($planRes.Interrupted) { return $EXIT_INTERRUPTED }
+    if (-not $BarrierObj.createConfirmed) { Write-UnconfirmedOutput (Join-Path $runDir 'plan.out') $planRes.CombinedLines; return $EXIT_REFUSED }
     if ($planRes.TimedOut -or $planRes.ExitCode -ne 0) {
         if ($planRes.StdOut) { [Console]::Out.WriteLine($planRes.StdOut) }
         if ($planRes.StdErr) { [Console]::Error.WriteLine($planRes.StdErr) }
@@ -973,15 +985,18 @@ function Invoke-CoordinatedVerify {
     }
 
     foreach ($step in @($plan.steps)) {
+        if (-not $BarrierObj.createConfirmed) { return $EXIT_REFUSED }
         $idx = [int]$step.index
+        $stepOut = Join-Path $stepsDir "$idx.out"
         $budgetSec = [int][Math]::Ceiling([double]$step.budget)
         if ($step.executor -eq 'scaffold') {
             $sr = Invoke-ScaffoldRun -DockerExe $DockerExe -Root $Root -Scaffold $Scaffold -EphemeralProject $EphemeralProject -RunId $RunId -BaseEnv $BaseEnv -PyArgs @('verify.py', '--run-step', $RunId, [string]$idx) -TimeoutSeconds ($budgetSec + 30) -BarrierPath $BarrierPath -BarrierObj $BarrierObj
             if ($sr.Interrupted) { return $EXIT_INTERRUPTED }
+            if (-not $BarrierObj.createConfirmed) { Write-UnconfirmedOutput $stepOut $sr.CombinedLines; return $EXIT_REFUSED }
             if ($sr.TimedOut -or $sr.ExitCode -ne 0) {
                 $metaPath = Join-Path $stepsDir "$idx.meta"
                 Write-TextAtomic -Path $metaPath -Text "runId=$RunId`nindex=$idx`nlabel=$($step.label)`ncode=$($sr.ExitCode)`ntimed_out=$($sr.TimedOut.ToString().ToLowerInvariant())`nseconds=$($sr.ElapsedSec)`n"
-                Write-TextAtomic -Path (Join-Path $stepsDir "$idx.out") -Text ($sr.CombinedLines -join "`n")
+                Write-TextAtomic -Path $stepOut -Text ($sr.CombinedLines -join "`n")
             }
             continue
         }
@@ -995,15 +1010,17 @@ function Invoke-CoordinatedVerify {
             $cleanPy = Join-ArgList @($guardAdapter, '--clean-only', $guardArgs)
             $cleanRes = Invoke-ScaffoldRun -DockerExe $DockerExe -Root $Root -Scaffold $Scaffold -EphemeralProject $EphemeralProject -RunId $RunId -BaseEnv $BaseEnv -PyArgs $cleanPy -TimeoutSeconds 60 -BarrierPath $BarrierPath -BarrierObj $BarrierObj
             if ($cleanRes.Interrupted) { return $EXIT_INTERRUPTED }
+            if (-not $BarrierObj.createConfirmed) { Write-UnconfirmedOutput $stepOut $cleanRes.CombinedLines; return $EXIT_REFUSED }
             if ($cleanRes.ExitCode -ne 0) {
                 Write-TextAtomic -Path (Join-Path $stepsDir "$idx.meta") -Text "runId=$RunId`nindex=$idx`nlabel=$($step.label)`ncode=$($cleanRes.ExitCode)`ntimed_out=false`nseconds=$($cleanRes.ElapsedSec)`n"
-                Write-TextAtomic -Path (Join-Path $stepsDir "$idx.out") -Text ($cleanRes.CombinedLines -join "`n")
+                Write-TextAtomic -Path $stepOut -Text ($cleanRes.CombinedLines -join "`n")
                 continue
             }
         }
 
         $actionRes = Invoke-StackAction -DockerExe $DockerExe -Root $Root -Stack $Stack -ActionName ([string]$step.action) -EphemeralProject $EphemeralProject -RunId $RunId -BaseEnv $BaseEnv -BarrierPath $BarrierPath -BarrierObj $BarrierObj -OverrideTimeout $budgetSec
         if ($actionRes.Interrupted) { return $EXIT_INTERRUPTED }
+        if (-not $BarrierObj.createConfirmed) { Write-UnconfirmedOutput $stepOut $actionRes.CombinedLines; return $EXIT_REFUSED }
 
         $combinedLines = Join-ArgList @($actionRes.CombinedLines)
         $finalCode = $actionRes.ExitCode
@@ -1014,18 +1031,40 @@ function Invoke-CoordinatedVerify {
             $checkRes = Invoke-ScaffoldRun -DockerExe $DockerExe -Root $Root -Scaffold $Scaffold -EphemeralProject $EphemeralProject -RunId $RunId -BaseEnv $BaseEnv -PyArgs $checkPy -TimeoutSeconds 60 -BarrierPath $BarrierPath -BarrierObj $BarrierObj
             if ($checkRes.Interrupted) { return $EXIT_INTERRUPTED }
             $combinedLines = Join-ArgList @($combinedLines, $checkRes.CombinedLines)
+            if (-not $BarrierObj.createConfirmed) { Write-UnconfirmedOutput $stepOut $combinedLines; return $EXIT_REFUSED }
             if ($finalCode -eq 0) { $finalCode = $checkRes.ExitCode }
             $totalSec = [Math]::Round($totalSec + $checkRes.ElapsedSec, 3)
         }
 
         Write-TextAtomic -Path (Join-Path $stepsDir "$idx.meta") -Text "runId=$RunId`nindex=$idx`nlabel=$($step.label)`ncode=$finalCode`ntimed_out=$($actionRes.TimedOut.ToString().ToLowerInvariant())`nseconds=$totalSec`n"
-        Write-TextAtomic -Path (Join-Path $stepsDir "$idx.out") -Text ($combinedLines -join "`n")
+        Write-TextAtomic -Path $stepOut -Text ($combinedLines -join "`n")
     }
 
+    if (-not $BarrierObj.createConfirmed) { return $EXIT_REFUSED }
     $finRes = Invoke-ScaffoldRun -DockerExe $DockerExe -Root $Root -Scaffold $Scaffold -EphemeralProject $EphemeralProject -RunId $RunId -BaseEnv $BaseEnv -PyArgs @('verify.py', '--finalize', $RunId) -TimeoutSeconds 300 -BarrierPath $BarrierPath -BarrierObj $BarrierObj -StreamOutput
     if ($finRes.Interrupted) { return $EXIT_INTERRUPTED }
+    if (-not $BarrierObj.createConfirmed) { return $EXIT_REFUSED }
     if ($finRes.TimedOut) { return $EXIT_RED }
     return $finRes.ExitCode
+}
+
+$script:MAX_KEPT_RUNS = 10
+
+function Remove-OldRuns([string]$RunsRoot, [string]$CurrentRunId) {
+    if (-not [IO.Directory]::Exists($RunsRoot)) { return }
+    $rootInfo = [IO.DirectoryInfo]::new($RunsRoot)
+    if ($rootInfo.Attributes -band [IO.FileAttributes]::ReparsePoint) { return }
+    $candidates = @($rootInfo.GetDirectories() |
+        Where-Object {
+            $_.Name -cmatch '^[0-9a-f]{16}$' -and
+            -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint)
+        } |
+        Sort-Object -Property @{ Expression = { $_.Name -ceq $CurrentRunId }; Descending = $true }, @{ Expression = { $_.LastWriteTimeUtc }; Descending = $true }, @{ Expression = { $_.Name }; Descending = $true })
+    if ($candidates.Count -le $script:MAX_KEPT_RUNS) { return }
+    foreach ($stale in $candidates[$script:MAX_KEPT_RUNS..($candidates.Count - 1)]) {
+        if ($stale.Name -ceq $CurrentRunId) { continue }
+        try { Remove-Item -LiteralPath $stale.FullName -Recurse -Force -ErrorAction Stop } catch { }
+    }
 }
 
 # ------------------------------------------------------------------ Main
@@ -1167,7 +1206,9 @@ function Main([string[]]$InputArgs) {
             return $EXIT_OK
         }
 
-        $recoverCompose = if ($stackCompose) { $stackCompose } elseif ($null -ne $scaffold) { Join-Path $root ([string]$scaffold.composeFile) } else { '' }
+        $recoverCompose = @()
+        if ($stackCompose) { $recoverCompose += $stackCompose }
+        if ($null -ne $scaffold) { $recoverCompose += (Join-Path $root ([string]$scaffold.composeFile)) }
         if (-not (Resolve-StaleBarrier -DockerExe $dockerExe -Root $root -CheckoutId $checkoutId -BarrierPath $barrierPath -ComposeFile $recoverCompose -Env $baseEnv)) {
             return $EXIT_REFUSED
         }
@@ -1278,10 +1319,8 @@ function Main([string[]]$InputArgs) {
                 if ($overallExit -eq $EXIT_INTERRUPTED) { $wasInterrupted = $true }
             } elseif ($command -eq 'verify') {
                 # Stack standalone verify
-                $stepList = @()
                 foreach ($stepName in $stack.verifySteps) {
                     $sr = Invoke-StackAction -DockerExe $dockerExe -Root $root -Stack $stack -ActionName $stepName -EphemeralProject $ephemeralProject -RunId $runId -BaseEnv $baseEnv -BarrierPath $barrierPath -BarrierObj $barrierObj -StreamOutput
-                    $stepList += @{ step = $stepName; exitCode = $sr.ExitCode; elapsedSec = $sr.ElapsedSec }
                     if ($sr.Interrupted) { $wasInterrupted = $true; $overallExit = $EXIT_INTERRUPTED; break }
                     if ($sr.TimedOut -or $sr.ExitCode -ne 0) { $overallExit = if ($sr.ExitCode -eq 125) { $EXIT_REFUSED } else { $EXIT_RED }; break }
                 }
@@ -1329,6 +1368,7 @@ function Main([string[]]$InputArgs) {
                     return $EXIT_REFUSED
                 }
             }
+            Remove-OldRuns -RunsRoot (Join-Path $runtimeDir 'runs') -CurrentRunId $runId
             [Console]::Out.WriteLine("RESULT: $command GREEN (checkout=$checkoutId run=$runId)")
             return $EXIT_OK
         }
@@ -1349,5 +1389,22 @@ function Main([string[]]$InputArgs) {
 }
 
 $priorDockerContext = $env:DOCKER_CONTEXT
-try { $code = Main $CliArgs } finally { $env:DOCKER_CONTEXT = $priorDockerContext }
+$code = $EXIT_REFUSED
+try {
+    $code = Main $CliArgs
+} catch {
+    # A refusal is a sentence this launcher throws. Anything else is a defect of the launcher itself,
+    # and a defect is found by where it happened, not by its message.
+    $refusal = ($_.CategoryInfo.Category -eq [System.Management.Automation.ErrorCategory]::OperationStopped -and $_.TargetObject -is [string])
+    if ($refusal) {
+        [Console]::Error.WriteLine("REFUSED: $($_.Exception.Message)")
+    } else {
+        [Console]::Error.WriteLine("REFUSED: Launcher error: $($_.Exception.Message)")
+        [Console]::Error.WriteLine($_.InvocationInfo.PositionMessage)
+        [Console]::Error.WriteLine($_.ScriptStackTrace)
+    }
+    $code = $EXIT_REFUSED
+} finally {
+    $env:DOCKER_CONTEXT = $priorDockerContext
+}
 exit $code

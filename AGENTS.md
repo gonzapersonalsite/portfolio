@@ -89,12 +89,12 @@ ahí y ningún documento las enumera. Cada puerta corre en su propio proceso y s
 vigila desde fuera, así que una colgada sale roja y una que falla no impide el
 veredicto de las demás. Su fila declara los segundos que tarda, o `-` si aún no
 están medidos; al pasar de su tope, el vigilante mata la puerta y los procesos
-de su job de Windows o de su grupo de procesos, no lo que un daemon arrancó para
-ella (un contenedor de Docker), y el informe dice solo lo que comprobó. Cómo se
-calcula el tope y cuándo se vuelve a medir una puerta, en la cabecera de
-`gates.txt`. Añadir una puerta es añadir una fila. Para correr **una sola**, su
-etiqueta va después de `--`. **Una sola verificación corre sobre un árbol a la
-vez:** otra sobre el mismo árbol, completa o filtrada, sale con 3 y
+de su grupo de procesos, no lo que un daemon arrancó para ella (un contenedor
+de Docker), y el informe dice solo lo que comprobó. Cómo se calcula el tope y
+cuándo se vuelve a medir una puerta, en la cabecera de `gates.txt`. Añadir una
+puerta es añadir una fila. Para correr **una sola**, su etiqueta va después de
+`--`. **Una sola verificación corre sobre un árbol a la vez:** otra sobre el
+mismo árbol, completa o filtrada, sale con 3 y
 `RESULT: no se verifica -> <motivo>` sin correr ninguna puerta, y el cerrojo
 lo suelta el sistema si la que lo tiene muere. Los hooks de `.githooks/` se
 activan una vez por clon con `git config core.hooksPath .githooks`

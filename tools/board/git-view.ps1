@@ -14,7 +14,7 @@ $dest = "/run/template-git-$Slot"
 $repoGit = "/$Slot/.git"
 $savedGit = @{}
 try {
-    foreach ($name in @('GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_COMMON_DIR','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES','GIT_NAMESPACE')) {
+    foreach ($name in @('GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_COMMON_DIR','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES','GIT_CEILING_DIRECTORIES','GIT_DISCOVERY_ACROSS_FILESYSTEM','GIT_NAMESPACE','GIT_PREFIX')) {
         $savedGit[$name] = [Environment]::GetEnvironmentVariable($name)
         Remove-Item -LiteralPath "Env:$name" -ErrorAction SilentlyContinue
     }
@@ -51,24 +51,38 @@ try {
     $trusted = Read-HostGit @('config','--global','--includes','--path','--default',$default,'--get','core.excludesFile')
     $selected = Read-HostGit @('config','--path','--default',$trusted,'--get','core.excludesFile')
     if (-not [IO.Path]::IsPathRooted($selected)) { $selected = Join-Path $Root $selected }
-    if (-not [IO.File]::Exists($selected)) { return }
-    $file = [IO.FileInfo]::new($selected)
-    if ($file.FullName -ne [IO.Path]::GetFullPath($trusted)) {
-        if (-not $file.FullName.StartsWith($Root.TrimEnd('\','/') + '\', [StringComparison]::OrdinalIgnoreCase)) {
-            throw 'An external per-project core.excludesFile must be declared in the user Git configuration.'
-        }
-        if ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Refusing a linked project ignore file.' }
-        for ($cursor = $file.Directory; $null -ne $cursor; $cursor = $cursor.Parent) {
-            if ($cursor.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Refusing a linked project ignore file.' }
-            if ($cursor.FullName -eq $Root) { break }
+    $hasExcludes = [IO.File]::Exists($selected)
+    $file = $null
+    if ($hasExcludes) {
+        $file = [IO.FileInfo]::new($selected)
+        if ($file.FullName -ne [IO.Path]::GetFullPath($trusted)) {
+            if (-not $file.FullName.StartsWith($Root.TrimEnd('\','/') + '\', [StringComparison]::OrdinalIgnoreCase)) {
+                throw 'An external per-project core.excludesFile must be declared in the user Git configuration.'
+            }
+            if ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Refusing a linked project ignore file.' }
+            for ($cursor = $file.Directory; $null -ne $cursor; $cursor = $cursor.Parent) {
+                if ($cursor.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Refusing a linked project ignore file.' }
+                if ($cursor.FullName -eq $Root) { break }
+            }
         }
     }
+    $autocrlfRaw = & $git.Source -C $Root config --get core.autocrlf
+    $autocrlf = if ($LASTEXITCODE -eq 0 -and $null -ne $autocrlfRaw) { ([string]$autocrlfRaw).Trim().ToLowerInvariant() } else { '' }
+    if ($autocrlf -and $autocrlf -ne 'input') {
+        # Git also reads yes, on and 1, and no, off and 0: it says which of the two this one is.
+        $asBool = & $git.Source -C $Root config --type=bool --get core.autocrlf
+        $autocrlf = if ($LASTEXITCODE -eq 0 -and $null -ne $asBool) { ([string]$asBool).Trim() } else { '' }
+    }
+    $settingsLines = @()
+    if ($hasExcludes) { $settingsLines += " excludesFile = $dest/ignore" }
+    if ($autocrlf -in @('true', 'false', 'input')) { $settingsLines += " autocrlf = $autocrlf" }
+    if ($settingsLines.Count -eq 0) { return }
     $settings = Join-Path $Scratch "$Slot.settings"
     $config = Join-Path $Scratch "$Slot.config"
-    [IO.File]::WriteAllText($settings, "[core]`n excludesFile = $dest/ignore`n")
+    [IO.File]::WriteAllText($settings, "[core]`n" + ($settingsLines -join "`n") + "`n")
     if ([IO.File]::Exists($link)) { $repoGit = "$dest/common/worktrees/*" }
     [void](Read-HostGit @('config','--file',$config,"includeIf.gitdir:$repoGit.path","$dest/settings"))
-    "$($file.FullName):$dest/ignore:ro"
+    if ($hasExcludes) { "$($file.FullName):$dest/ignore:ro" }
     "${settings}:$dest/settings:ro"
     "${config}:$dest/config:ro"
 } finally {

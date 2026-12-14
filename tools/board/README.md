@@ -1,14 +1,16 @@
 # tools/board — tablero del proyecto
 
 Herramienta que dice cómo va el proyecto **derivándolo del repositorio**, nunca
-manteniéndolo a mano. Python 3 sin dependencias: `board.py` valida y genera,
-`test_board.py` lo prueba, `adopt.py` escribe el primer registro de una
-instancia, `instantiate.py` crea una desde la plantilla, `components.py` dice
-qué incorporó además del motor (sus capas y las piezas de la plantilla de stack
-de la que se creó, en `components.txt`) y cómo se pone al día, y
-`commit_message.py` y `pre_push.py` son lo que corren los hooks. Es el motor único del andamio, sea
-cual sea la tecnología del producto. Dueño: herramienta de desarrollo; no es una
-fase del producto.
+manteniéndolo a mano. Python 3 sin dependencias: `board.py` (con sus submódulos
+`board_records.py`, `board_checks.py` y `board_page.py`) valida y genera,
+`commit_message.py` y `pre_push.py` son lo que corren los hooks, y
+`components.txt` registra qué incorporó el repositorio además del motor (sus
+capas y las piezas de la plantilla de stack). Las herramientas de creación,
+adopción, actualización y la suite propia del motor viven solo en la plantilla
+del catálogo; en cada instancia la integridad del motor se comprueba por SHA-256
+mediante `MANIFEST.txt`. Es el motor único del andamio, sea cual sea la
+tecnología del producto. Dueño: herramienta de desarrollo; no es una fase del
+producto.
 
 **Lo que pinta sale de lo que comprueba.** El validador es puerta, y el resumen y
 los índices se derivan del mismo modelo que él valida: un tablero que pinta sobre
@@ -56,12 +58,12 @@ Desde el host (Docker Linux con Compose, sin Python instalado en el host):
 ```
 
 Para comprobar solo el tablero, ejecuta `./dev verify -- "board: documents"`.
-Para regenerar sus salidas, usa `./dev verify -- "board: build"`, y para su
-suite, `./dev verify -- "board: tests"`. En Windows sustituye `./dev` por
-`.\dev.cmd`. Las etiquetas de estas tres puertas se declaran en `../../gates.txt`.
-Para instanciar el andamio, añadir una capa o actualizar, usa el lanzador del
-catálogo como se explica en `../../README.md`. El catálogo escribe el registro
-de adopción al crear la instancia.
+Para regenerar sus salidas, usa `./dev verify -- "board: build"`. En Windows
+sustituye `./dev` por `.\dev.cmd`. Las etiquetas de estas puertas se declaran
+en `../../gates.txt` (en la plantilla del catálogo existe además la suite del
+motor). Para instanciar el andamio, añadir una capa o actualizar, usa el
+lanzador del catálogo como se explica en `../../README.md`. El catálogo escribe
+el registro de adopción al crear la instancia.
 
 `build` sale ROJO (`BOARD_RED`) cuando restaura un derivado que tocó una mano o
 una herramienta: sin su huella, con su huella y otro texto, con una fecha
@@ -73,20 +75,21 @@ y de vuelta a verde), y cada cambio pide otra corrida. También sale rojo, sin
 escribir ni borrar nada, cuando un directorio de registros no se puede leer: un
 índice pintado sin sus registros los perdería.
 
-El build, el validador y los tests del tablero son puertas del repositorio, con
-sus filas en `../../gates.txt`. Un cambio en el veredicto de las puertas hace
-que `verify.py` vuelva a generar los derivados al final y salga con 1 pidiendo
-otra corrida: el generador lee el veredicto de la tanda anterior
-(`verdict.txt`, que `verify.py` reescribe solo tras una ejecución completa y solo
-cuando el veredicto cambia, y que `adopt.py` vacía una vez, al instanciar).
+El build y el validador del tablero son puertas del repositorio, con sus filas
+en `../../gates.txt` (y la plantilla del catálogo añade su propia suite del
+motor). Un cambio en el veredicto de las puertas hace que `verify.py` vuelva a
+generar los derivados al final y salga con 1 pidiendo otra corrida: el generador
+lee el veredicto de la tanda anterior (`verdict.txt`, que `verify.py` reescribe
+solo tras una ejecución completa y solo cuando el veredicto cambia, y que el
+catálogo vacía una vez, al instanciar).
 
-`adopt.py` escribe, con la fecha del día, la decisión con la que un repositorio
-adopta el andamio, y no reescribe una que ya exista. La plantilla no la trae
-porque una copia arrastraría la historia de otro repositorio como propia; por lo
-mismo, antes de escribirla vacía el veredicto y borra los derivados que la
-plantilla traía sellados con sus fechas, y dentro de la propia plantilla se
-niega. `instantiate.py` lo corre sobre la copia; sin `--apply` solo enseña su
-plan.
+La herramienta de adopción del catálogo escribe, con la fecha del día, la
+decisión con la que un repositorio adopta el andamio, y no reescribe una que ya
+exista. La plantilla no la trae porque una copia arrastraría la historia de otro
+repositorio como propia; por lo mismo, antes de escribirla vacía el veredicto y
+borra los derivados que la plantilla traía sellados con sus fechas, y dentro de
+la propia plantilla se niega. El comando de creación del catálogo la corre sobre
+la copia; sin `--apply` solo enseña su plan.
 
 Los hooks de `../../.githooks/` delegan en `../../tools/launcher/dev.sh` para
 ejecutar dos scripts de aquí dentro del contenedor del andamio sin exigir Python
@@ -104,8 +107,8 @@ commiteado o lo rechaza cuando ya no casa con ello.
 
 - Los **documentos vivos** que `documents.txt` declara (`live`).
 - Los **registros** de `../../docs/registry/`: un fichero por decisión, lección y
-  entrega, con cabecera de campos. El esquema es dato en `board.py` (`SCHEMA`,
-  `STATES`) y se explica en `../../docs/registry/README.md`. Un fichero oculto
+  entrega, con cabecera de campos. El esquema es dato en `board_records.py`
+  (`SCHEMA`, `STATES`) y se explica en `../../docs/registry/README.md`. Un fichero oculto
   (`.gitkeep`, que guarda en git un directorio vacío) no es un registro.
 - Los **planes** que `documents.txt` declara con su eje (`axis`): cabeceras
   `## F6 — Título (MARCADOR)` con `DONE`, `IN PROGRESS` o `PENDING`, y una sola

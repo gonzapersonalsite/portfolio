@@ -275,14 +275,14 @@ if [ "$CMD" = "pre-push" ]; then
   run_snapshot() {
     SNAP_MODE="$1"
     EXTRA_CODE="${2:-0}"
-    if env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_COMMON_DIR -u GIT_OBJECT_DIRECTORY -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u GIT_NAMESPACE \
+    if run_timed 30 env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_COMMON_DIR -u GIT_OBJECT_DIRECTORY -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u GIT_NAMESPACE \
          git -C "$ROOT_HOST" rev-parse --verify -q HEAD > "$SNAP_DIR/head.txt" 2>"$SNAP_DIR/head.err"; then
       printf '0\n' > "$SNAP_DIR/head_rc.txt"
     else
       printf '1\n' > "$SNAP_DIR/head_rc.txt"
       : > "$SNAP_DIR/head.txt"
     fi
-    if env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_COMMON_DIR -u GIT_OBJECT_DIRECTORY -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u GIT_NAMESPACE \
+    if run_timed 30 env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_COMMON_DIR -u GIT_OBJECT_DIRECTORY -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u GIT_NAMESPACE \
          git -C "$ROOT_HOST" status --porcelain=v1 -z --untracked-files=all > "$SNAP_DIR/status.z" 2>"$SNAP_DIR/status.err"; then
       printf '0\n' > "$SNAP_DIR/status_rc.txt"
     else
@@ -293,7 +293,7 @@ if [ "$CMD" = "pre-push" ]; then
       set -- $rline
       if [ $# -eq 4 ]; then
         rsha="$2"
-        rcmt="$(env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_COMMON_DIR -u GIT_OBJECT_DIRECTORY -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u GIT_NAMESPACE \
+        rcmt="$(run_timed 30 env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_COMMON_DIR -u GIT_OBJECT_DIRECTORY -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u GIT_NAMESPACE \
                   git -C "$ROOT_HOST" rev-parse --verify -q "${rsha}^{commit}" 2>/dev/null || true)"
         printf '%s=%s\n' "$rsha" "$rcmt" >> "$SNAP_DIR/commits.txt"
       fi
@@ -539,8 +539,10 @@ finish_step() {
 if [ -f "$BARRIER_FILE" ]; then
     old_run="$(json_field "$BARRIER_FILE" runId)"
     old_project="$(json_field "$BARRIER_FILE" ephemeralProject)"
+    expected_checkout_path="$(json_escape "$ROOT_HOST")"
     if [ "$(json_field "$BARRIER_FILE" engineId)" != "$ENGINE_ID" ] ||
        [ "$(json_field "$BARRIER_FILE" checkoutId)" != "$CHECKOUT_ID" ] ||
+       [ "$(json_field "$BARRIER_FILE" checkoutPath)" != "$expected_checkout_path" ] ||
        ! printf '%s\n' "$old_run" | grep -Eq '^[a-f0-9]{16}$' ||
        [ "$old_project" != "tpl-$CHECKOUT_ID-r-$old_run" ]; then
         echo "REFUSED: Foreign or invalid barrier at $BARRIER_FILE." >&2; exit 2
@@ -601,6 +603,7 @@ fi
 
 RUN_DIR="$RUNTIME_DIR/runs/$RUN_ID"
 STEPS_DIR="$RUN_DIR/steps"
+STEP_OUT=""
 mkdir -p "$STEPS_DIR"
 if [ "$CMD" = verify ] && [ "$HAS_SCAFFOLD" = true ] && [ -e "$ROOT_POSIX/.git" ]; then
   git_scratch=$(mktemp -d "${TMPDIR:-/tmp}/tpl-git.XXXXXXXX")
@@ -723,6 +726,7 @@ elif [ "$CMD" = "verify" ] && [ "$HAS_SCAFFOLD" = "true" ] && [ "$HAS_STACK" = "
     while IFS="$TAB" read -r s_idx s_exec s_act s_bud s_gadapt s_gargs s_label; do
       [ -z "$s_idx" ] && continue
       [ "$INTERRUPTED" = false ] && [ "$CREATE_CONFIRMED" = true ] || break
+      STEP_OUT="$STEPS_DIR/$s_idx.out"
       if [ "$s_exec" = scaffold ]; then
         s_rc=0
         t0="$(date +%s)"
@@ -762,6 +766,8 @@ elif [ "$CMD" = "verify" ] && [ "$HAS_SCAFFOLD" = "true" ] && [ "$HAS_STACK" = "
       fi
     done < "$RUN_DIR/plan.tsv"
     if [ "$INTERRUPTED" = false ] && [ "$CREATE_CONFIRMED" = true ]; then
+      # Every step ran, and the closing one prints for itself: no step's output is the account of what happens to it.
+      STEP_OUT=""
       run_scaffold verify.py --finalize "$RUN_ID" || RC=$?
     fi
   fi
@@ -774,6 +780,9 @@ else
 fi
 
 if [ "$CREATE_CONFIRMED" = false ]; then CLEANING=true confirm_request || :; fi
+# Nothing downstream reports the step whose create Docker never confirmed: what it printed is the only account of why,
+# and it is said before the cleanup, which can refuse in its turn.
+if [ "$CREATE_CONFIRMED" != "true" ] && [ -n "$STEP_OUT" ] && [ -s "$STEP_OUT" ]; then cat "$STEP_OUT" >&2; fi
 
 if ! remove_project "$EPH_PROJECT"; then
   echo "REFUSED: Could not confirm cleanup of $EPH_PROJECT. Barrier kept." >&2
@@ -814,6 +823,27 @@ if [ "$NEEDS_VERDICT" = "true" ]; then
   fi
 fi
 
+prune_old_runs() {
+  runs_root="$RUNTIME_DIR/runs"
+  [ -d "$runs_root" ] && [ ! -L "$runs_root" ] || return 0
+  command -v ls >/dev/null 2>&1 || return 0
+  ls -1t "$runs_root" 2>/dev/null | {
+    kept=1
+    while IFS= read -r entry; do
+      [ "$entry" = "$RUN_ID" ] && continue
+      printf '%s\n' "$entry" | grep -Eq '^[a-f0-9]{16}$' || continue
+      target="$runs_root/$entry"
+      [ -d "$target" ] && [ ! -L "$target" ] || continue
+      if [ "$kept" -lt 10 ]; then
+        kept=$((kept + 1))
+      else
+        rm -rf -- "$target" 2>/dev/null || true
+      fi
+    done
+  }
+}
+
+prune_old_runs
 echo "RESULT: $CMD GREEN (checkout=$CHECKOUT_ID run=$RUN_ID)"
 cleanup_lock
 exit "$EXIT_OK"

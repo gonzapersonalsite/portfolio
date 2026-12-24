@@ -1,7 +1,7 @@
 # Notas de desarrollo (índice)
 
 GENERADO por tools/board desde `docs/registry/deliveries/` y `docs/registry/lessons/`. No editar a mano: se reescribe.
-board-fingerprint:ea529ed2375fd04e — su contenido cambió por última vez el 2026-12-14.
+board-fingerprint:ecfdc10fa94e5fa6 — su contenido cambió por última vez el 2026-12-24.
 
 Cada entrega es un fichero `docs/registry/deliveries/<fecha>-<tema>.md` con lo que se hizo, cómo se
 verificó y qué costó; cada lección es un fichero `docs/registry/lessons/<identidad>.md` y se cita como
@@ -9,8 +9,9 @@ verificó y qué costó; cada lección es un fichero `docs/registry/lessons/<ide
 entregas dicen cómo llegó a estar así. Aquí van las más recientes de cada clase; todas,
 mes a mes, en su índice del mes.
 
-## Entregas (37; aquí las 20 más recientes)
+## Entregas (38; aquí las 20 más recientes)
 
+- 2026-12-24 `#2026-12-24-experience-title-dates-and-linkedin-url` La experiencia y el perfil dicen lo mismo que LinkedIn (puesto de Globatecnic, fechas de Informática JJ, qué busca y dirección nueva)
 - 2026-12-14 `#2026-12-14-node-types-aligned-with-the-node-24-runtime` Los tipos de Node vuelven a los del Node 24 que ejecuta el proyecto
 - 2026-12-14 `#2026-12-14-scaffold-upgrade-to-0-9-0` Actualización a agentic-scaffold 0.9.0, con el informe de los tests en la carpeta de la corrida
 - 2026-12-04 `#2026-12-04-portfolio-cdn-request-optimization` Se reducen las solicitudes evitables del portafolio
@@ -30,7 +31,6 @@ mes a mes, en su índice del mes.
 - 2026-11-24 `#2026-11-24-interface-decisions-closed-before-redesign` Las abiertas de la interfaz cerradas antes del rediseño, con el foco visible en cada control y la letra del lector en toda la interfaz
 - 2026-11-24 `#2026-11-24-scaffold-upgrade-to-0-8-1` Actualización a agentic-scaffold 0.8.1 y auditoría sobre el árbol de trabajo
 - 2026-11-24 `#2026-11-24-scaffold-upgrade-to-0-8-2` Actualización a agentic-scaffold 0.8.2: los lanzadores dicen por qué se rechaza un plan
-- 2026-11-22 `#2026-11-22-scaffold-upgrade-to-0-7-0` Actualización a agentic-scaffold 0.7.0 y lanzador containerizado sobre frontend/
 
 ## Lecciones (7; aquí las 7 más recientes)
 
@@ -44,7 +44,7 @@ mes a mes, en su índice del mes.
 
 ## Por mes (4 índices)
 
-- `docs/registry/index/notes-2026-12.md` — 2026-12: 5 entregas, 0 lecciones
+- `docs/registry/index/notes-2026-12.md` — 2026-12: 6 entregas, 0 lecciones
 - `docs/registry/index/notes-2026-11.md` — 2026-11: 17 entregas, 0 lecciones
 - `docs/registry/index/notes-2026-10.md` — 2026-10: 15 entregas, 0 lecciones
 - `docs/registry/index/notes-2026-09.md` — 2026-09: 0 entregas, 7 lecciones

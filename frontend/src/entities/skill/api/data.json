@@ -131,11 +131,11 @@
   },
   {
     "id": "fc627354-8602-46f7-a112-6538ac07e61c",
-    "nameEn": "Git",
-    "nameEs": "Git",
+    "nameEn": "Git (GitHub, GitLab)",
+    "nameEs": "Git (GitHub, GitLab)",
     "level": 85,
-    "appliedEn": "Daily branching at Mistertransfer, and verification Git hooks in Quotidia, Gonzalo Apps and this portfolio",
-    "appliedEs": "Trabajo diario con ramas en Mistertransfer, y hooks de Git de verificación en Quotidia, Gonzalo Apps y este portafolio",
+    "appliedEn": "Daily branching at Mistertransfer, GitLab repositories in Web Application Development (DAW) coursework, and verification Git hooks in Quotidia, Gonzalo Apps and this portfolio",
+    "appliedEs": "Trabajo diario con ramas en Mistertransfer, repositorios en GitLab en el ciclo de Desarrollo de Aplicaciones Web (DAW), y hooks de Git de verificación en Quotidia, Gonzalo Apps y este portafolio",
     "category": "Tools",
     "order": 14
   },
@@ -144,8 +144,8 @@
     "nameEn": "CI/CD (GitHub Actions, Forgejo Actions)",
     "nameEs": "CI/CD (GitHub Actions, Forgejo Actions)",
     "level": 55,
-    "appliedEn": "Forgejo Actions pipeline built from scratch at Globatecnic: tests, multi-stage Docker builds, private registry and deployment",
-    "appliedEs": "Pipeline de Forgejo Actions hecho desde cero en Globatecnic: tests, builds Docker multi-stage, registro privado y despliegue",
+    "appliedEn": "Forgejo Actions pipeline built from scratch at Globatecnic: tests, multi-stage Docker builds, private registry and deployment; and a GitHub Actions workflow that verifies the public documentation of License Generator",
+    "appliedEs": "Pipeline de Forgejo Actions hecho desde cero en Globatecnic: tests, builds Docker multi-stage, registro privado y despliegue; y un workflow de GitHub Actions que verifica la documentación pública de License Generator",
     "category": "Tools",
     "order": 15
   },
@@ -161,8 +161,8 @@
   },
   {
     "id": "04a4fe4f-62d4-47fe-8a15-7a6340fcc9ea",
-    "nameEn": "Agile methodologies",
-    "nameEs": "Metodologías ágiles",
+    "nameEn": "Agile methodologies (Scrum, Kanban)",
+    "nameEs": "Metodologías ágiles (Scrum, Kanban)",
     "level": 50,
     "appliedEn": "Sprint task tracking and ticket workflows with Jira and Git at Mistertransfer",
     "appliedEs": "Seguimiento de tareas por sprints y flujo de tickets con Jira y Git en Mistertransfer",
@@ -335,7 +335,7 @@
     "nameEs": "Flutter",
     "level": 70,
     "appliedEn": "Quotidia, an Android planner published on Google Play (Riverpod, Drift and go_router)",
-    "appliedEs": "Quotidia, planificador Android publicado en Google Play (Riverpod, Drift y go_router)",
+    "appliedEs": "Quotidia, agenda diaria para Android publicada en Google Play (Riverpod, Drift y go_router)",
     "category": "Mobile",
     "order": 34
   },
@@ -378,5 +378,35 @@
     "appliedEs": "Interfaces de escritorio MVVM multiplataforma para License Generator (Windows y Linux) y NutriManager",
     "category": "Desktop",
     "order": 38
+  },
+  {
+    "id": "9de98a08-81f4-4a15-94b2-39230a0be22f",
+    "nameEn": "LDAP",
+    "nameEs": "LDAP",
+    "level": 30,
+    "appliedEn": "Basic notions of directory services in CFGM Systems and Networks",
+    "appliedEs": "Nociones básicas de servicios de directorio en el CFGM de Sistemas Microinformáticos y Redes",
+    "category": "Other",
+    "order": 39
+  },
+  {
+    "id": "3f0eac4d-777f-4bff-9e91-ef8d3f4e1f20",
+    "nameEn": "Bash",
+    "nameEs": "Bash",
+    "level": 50,
+    "appliedEn": "Shell scripts: the launcher and verification hooks of this portfolio, the verification script of Quotidia and Docker entrypoints at Globatecnic",
+    "appliedEs": "Scripts de shell: el lanzador y los hooks de verificación de este portafolio, el script de verificación de Quotidia y los entrypoints de Docker en Globatecnic",
+    "category": "Tools",
+    "order": 40
+  },
+  {
+    "id": "accbb958-f272-474f-b561-aa75da98b469",
+    "nameEn": "Godot",
+    "nameEs": "Godot",
+    "level": 50,
+    "appliedEn": "A 2D sandbox game of my own, in development, written in GDScript",
+    "appliedEs": "Un juego sandbox 2D propio, en desarrollo, escrito en GDScript",
+    "category": "Other",
+    "order": 41
   }
 ]

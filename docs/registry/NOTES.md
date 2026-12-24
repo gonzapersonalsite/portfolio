@@ -1,7 +1,7 @@
 # Notas de desarrollo (índice)
 
 GENERADO por tools/board desde `docs/registry/deliveries/` y `docs/registry/lessons/`. No editar a mano: se reescribe.
-board-fingerprint:0c6bfd3c4720dd16 — su contenido cambió por última vez el 2026-12-24.
+board-fingerprint:75e1891c9c437f25 — su contenido cambió por última vez el 2026-12-24.
 
 Cada entrega es un fichero `docs/registry/deliveries/<fecha>-<tema>.md` con lo que se hizo, cómo se
 verificó y qué costó; cada lección es un fichero `docs/registry/lessons/<identidad>.md` y se cita como
@@ -9,8 +9,9 @@ verificó y qué costó; cada lección es un fichero `docs/registry/lessons/<ide
 entregas dicen cómo llegó a estar así. Aquí van las más recientes de cada clase; todas,
 mes a mes, en su índice del mes.
 
-## Entregas (39; aquí las 20 más recientes)
+## Entregas (40; aquí las 20 más recientes)
 
+- 2026-12-24 `#2026-12-24-company-name-work-mode-and-named-technologies` El portafolio nombra la empresa como el resto de sitios, dice dónde trabaja el dueño y nombra las tecnologías que enseñan sus otros perfiles
 - 2026-12-24 `#2026-12-24-experience-title-dates-and-linkedin-url` La experiencia y el perfil dicen lo mismo que LinkedIn (puesto de Globatecnic, fechas de Informática JJ, qué busca y dirección nueva)
 - 2026-12-24 `#2026-12-24-full-name-everywhere` El nombre completo del dueño pasa a ser el único en todo el portafolio
 - 2026-12-14 `#2026-12-14-node-types-aligned-with-the-node-24-runtime` Los tipos de Node vuelven a los del Node 24 que ejecuta el proyecto
@@ -30,7 +31,6 @@ mes a mes, en su índice del mes.
 - 2026-11-25 `#2026-11-25-workbench-branding-and-mui-package-removal` Identidad Mesa de Taller en favicon y tarjeta social y retirada de MUI
 - 2026-11-24 `#2026-11-24-design-guide-and-current-operations-docs` Guía de diseño, documentos de operación al día y los iconos que no seguían el tamaño de letra
 - 2026-11-24 `#2026-11-24-interface-decisions-closed-before-redesign` Las abiertas de la interfaz cerradas antes del rediseño, con el foco visible en cada control y la letra del lector en toda la interfaz
-- 2026-11-24 `#2026-11-24-scaffold-upgrade-to-0-8-1` Actualización a agentic-scaffold 0.8.1 y auditoría sobre el árbol de trabajo
 
 ## Lecciones (7; aquí las 7 más recientes)
 
@@ -44,7 +44,7 @@ mes a mes, en su índice del mes.
 
 ## Por mes (4 índices)
 
-- `docs/registry/index/notes-2026-12.md` — 2026-12: 7 entregas, 0 lecciones
+- `docs/registry/index/notes-2026-12.md` — 2026-12: 8 entregas, 0 lecciones
 - `docs/registry/index/notes-2026-11.md` — 2026-11: 17 entregas, 0 lecciones
 - `docs/registry/index/notes-2026-10.md` — 2026-10: 15 entregas, 0 lecciones
 - `docs/registry/index/notes-2026-09.md` — 2026-09: 0 entregas, 7 lecciones

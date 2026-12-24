@@ -8,7 +8,7 @@ describe('buildTwin', () => {
   it('renders the English home twin with hero, focus areas, featured projects and page links', () => {
     const markdown = buildTwin('home', 'en')
 
-    expect(markdown.startsWith('# Gonzalo Martínez\n')).toBe(true)
+    expect(markdown.startsWith('# Gonzalo Martínez García\n')).toBe(true)
     expect(markdown).toContain('> Full Stack Developer\n\n**Open to work**')
     expect(markdown).toContain(
       '## Focus Areas\n\n- Web: React, TypeScript, Spring Boot\n- Desktop: C#, .NET, Avalonia UI\n',

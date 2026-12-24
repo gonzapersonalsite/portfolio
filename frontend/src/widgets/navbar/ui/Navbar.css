@@ -40,6 +40,12 @@
   min-width: 0;
 }
 
+/* A name too long for one line breaks after the first name, not between the two surnames. */
+.site-brand__text,
+.mobile-drawer__brand {
+  text-wrap: balance;
+}
+
 .site-brand__surname {
   color: var(--accent);
 }
@@ -137,6 +143,14 @@
 /* Simplify compact mobile top bar so full brand name and quick theme/motion toggles fit cleanly; language stays in drawer. */
 @media (max-width: 34rem) {
   .site-header__tools .lang-switch {
+    display: none;
+  }
+}
+
+/* Next to the inline navigation the name needs the room of the theme and motion labels to stay on
+   two lines; the buttons keep their icon and their accessible name, as on a phone. */
+@media (min-width: 64rem) and (max-width: 68.99rem) {
+  .site-header__tools .theme-control-btn__label--desktop {
     display: none;
   }
 }

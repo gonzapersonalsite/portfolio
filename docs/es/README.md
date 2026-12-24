@@ -4,7 +4,7 @@
 
 🇺🇸 [English](../../README.md) | **🇪🇸 Español**
 
-**Portafolio profesional** es una aplicación web estática y bilingüe que presenta la trayectoria de Gonzalo Martínez, desarrollador Full Stack: proyectos, experiencia, habilidades y perfil, con una interfaz responsive en temas claro y oscuro.
+**Portafolio profesional** es una aplicación web estática y bilingüe que presenta la trayectoria de Gonzalo Martínez García, desarrollador Full Stack: proyectos, experiencia, habilidades y perfil, con una interfaz responsive en temas claro y oscuro.
 
 **Demo en vivo:** [https://mi-portafolio-gonzalo.vercel.app/](https://mi-portafolio-gonzalo.vercel.app/)
 

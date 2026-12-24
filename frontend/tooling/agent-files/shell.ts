@@ -25,8 +25,8 @@ const STARTUP_PROGRESS_LABEL: Record<Locale, string> = {
 
 // The card itself is in English; the alt quotes its text in the language of the shell.
 const SOCIAL_IMAGE_ALT: Record<Locale, string> = {
-  en: 'Dark workbench card: Gonzalo Martínez, Full Stack Developer, with React, TypeScript, Spring Boot, .NET and Flutter',
-  es: 'Tarjeta oscura de mesa de taller: Gonzalo Martínez, Full Stack Developer, con React, TypeScript, Spring Boot, .NET y Flutter',
+  en: 'Dark workbench card: Gonzalo Martínez García, Full Stack Developer, with React, TypeScript, Spring Boot, .NET and Flutter',
+  es: 'Tarjeta oscura de mesa de taller: Gonzalo Martínez García, Full Stack Developer, con React, TypeScript, Spring Boot, .NET y Flutter',
 }
 
 const HEAD_END = '</head>'
@@ -58,7 +58,6 @@ const structuredData = (): string => {
         '@type': 'Person',
         '@id': PERSON_ID,
         name: profile.fullNameEn,
-        alternateName: profile.alternateName,
         jobTitle: profile.subtitleEn,
         description: profile.descriptionEn,
         url: absoluteUrl('/'),

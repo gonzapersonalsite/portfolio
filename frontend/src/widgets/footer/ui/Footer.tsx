@@ -11,6 +11,7 @@ const Footer: React.FC = () => {
   const { language } = useLanguage()
   const currentYear = new Date().getFullYear()
   const { data: profile } = useContent(() => getProfile())
+  const fullName = getLocalizedText(language, profile.fullNameEn, profile.fullNameEs)
 
   // Deliberate console easter egg for visitors inspecting developer tools.
   useEffect(() => {
@@ -26,7 +27,7 @@ const Footer: React.FC = () => {
     <footer className="site-footer wb-no-print">
       <div className="wb-container site-footer__inner">
         <div>
-          <p className="site-footer__name">{profile.alternateName}</p>
+          <p className="site-footer__name">{fullName}</p>
           <p className="site-footer__role">{getLocalizedText(language, profile.subtitleEn, profile.subtitleEs)}</p>
         </div>
 
@@ -61,7 +62,7 @@ const Footer: React.FC = () => {
         </div>
 
         <p className="site-footer__meta">
-          © {currentYear} {profile.alternateName}. {t('footer.rights')}
+          © {currentYear} {fullName}. {t('footer.rights')}
           <span className="site-footer__version">
             v{__APP_VERSION__} · {__COMMIT_HASH__}
           </span>

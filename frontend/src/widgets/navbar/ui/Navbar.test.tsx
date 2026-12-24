@@ -58,12 +58,20 @@ describe('Navbar', () => {
       const drawer = screen.getByRole('dialog', { name: 'Menu' })
       expect(drawer.tagName).toBe('DIALOG')
       expect(menuButton.getAttribute('aria-controls')).toBe(drawer.id)
-      expect(drawer.querySelector('p')?.textContent).toBe('GONZALO MARTÍNEZ')
+      expect(drawer.querySelector('p')?.textContent).toBe('GONZALO MARTÍNEZ GARCÍA')
       const current = within(within(drawer).getByRole('navigation')).getByRole('link', { current: 'page' })
       expect(current.textContent).toBe('Projects')
       expect(current.getAttribute('href')).toBe('/en/projects')
     },
   )
+
+  // #brand-accent-marks-the-surname
+  it('accents both surnames of the brand and leaves the first name in the text colour', () => {
+    renderNavbar('/en')
+
+    const brand = within(screen.getByRole('banner')).getByRole('link', { name: 'GONZALO MARTÍNEZ GARCÍA' })
+    expect(brand.querySelector('.site-brand__surname')?.textContent).toBe('MARTÍNEZ GARCÍA')
+  })
 
   it('points navigation links to root paths and marks the current page when viewing Spanish routes', async () => {
     await i18n.changeLanguage('es')

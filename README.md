@@ -4,7 +4,7 @@
 
 🇺🇸 **English** | [🇪🇸 Español](docs/es/README.md)
 
-**Professional Portfolio** is a static, bilingual web application that presents the career of Gonzalo Martínez, Full Stack Developer: projects, experience, skills and profile, with a responsive interface and light/dark themes.
+**Professional Portfolio** is a static, bilingual web application that presents the career of Gonzalo Martínez García, Full Stack Developer: projects, experience, skills and profile, with a responsive interface and light/dark themes.
 
 **Live Demo:** [https://mi-portafolio-gonzalo.vercel.app/](https://mi-portafolio-gonzalo.vercel.app/)
 

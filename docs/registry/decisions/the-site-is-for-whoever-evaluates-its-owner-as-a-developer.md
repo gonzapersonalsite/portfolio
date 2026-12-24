@@ -5,7 +5,7 @@ date: 2026-11-24
 domain: interface
 phase: none
 ---
-**El sitio lo abre quien evalúa a Gonzalo Martínez como desarrollador**:
+**El sitio lo abre quien evalúa a Gonzalo Martínez García como desarrollador**:
 alguien de selección o de un equipo técnico que llega desde un enlace, en el
 móvil o en el escritorio, en español o en inglés, y que en una visita corta
 tiene que poder ver quién es, qué ha construido y cómo escribirle; a veces la

@@ -24,7 +24,6 @@ export interface Profile {
   cvUrl: string
   fullNameEn: string
   fullNameEs: string
-  alternateName: string
   email: string
   githubUrl: string
   linkedinUrl: string

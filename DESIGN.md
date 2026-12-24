@@ -8,7 +8,7 @@ decide otra cosa, y ninguna actualización de la plantilla la toca.
 
 ## Para quién
 
-El sitio lo abre quien evalúa a Gonzalo Martínez como desarrollador: alguien de
+El sitio lo abre quien evalúa a Gonzalo Martínez García como desarrollador: alguien de
 selección o de un equipo técnico que llega desde un enlace, en el móvil o en el
 escritorio, en español o en inglés, y que en una visita corta tiene que poder
 ver quién es, qué ha construido y cómo escribirle. A veces la página acaba
@@ -230,7 +230,7 @@ de movimiento, impresión y perfil móvil:
   estilos en la entrega de cierre de `F3.2` para confirmar fondo blanco
   uniforme en botones, chips y tarjetas.
 - En `F3.3` se verificó sobre el build de producción en Chrome headless que
-  los iconos `g-workbench.*`, la tarjeta `og-cover-mesa-taller-gonzalo-martinez.jpg`
+  los iconos `g-workbench.*`, la tarjeta `og-cover-mesa-taller-*.jpg`
   (`1200×630`), la marca de cabecera `#17181A`/`#FF7847`, `Inter Variable` con
   `cv02`/`cv03`/`cv04`/`cv11` y `tabular-nums` se sirven a `200 OK` sin errores
   de consola ni peticiones fallidas tras desinstalar MUI/Emotion.

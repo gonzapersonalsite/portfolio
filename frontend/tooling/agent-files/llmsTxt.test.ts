@@ -15,7 +15,7 @@ describe('buildLlmsTxt', () => {
   it('summarizes the site and links every English twin', () => {
     const llms = buildLlmsTxt()
 
-    expect(llms.startsWith('# Gonzalo Martínez\n')).toBe(true)
+    expect(llms.startsWith('# Gonzalo Martínez García\n')).toBe(true)
     expect(llms).toContain('> Full Stack Developer')
     expect(llms).toContain('Palma de Mallorca')
 

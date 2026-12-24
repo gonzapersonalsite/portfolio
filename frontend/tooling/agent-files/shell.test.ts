@@ -155,10 +155,10 @@ describe('buildRouteShell', () => {
     )
 
     expect(alts.es).toEqual([
-      'Tarjeta oscura de mesa de taller: Gonzalo Martínez, Full Stack Developer, con React, TypeScript, Spring Boot, .NET y Flutter',
+      'Tarjeta oscura de mesa de taller: Gonzalo Martínez García, Full Stack Developer, con React, TypeScript, Spring Boot, .NET y Flutter',
     ])
     expect(alts.en).toEqual([
-      'Dark workbench card: Gonzalo Martínez, Full Stack Developer, with React, TypeScript, Spring Boot, .NET and Flutter',
+      'Dark workbench card: Gonzalo Martínez García, Full Stack Developer, with React, TypeScript, Spring Boot, .NET and Flutter',
     ])
     expect(metaContent(buildNotFoundPage(INDEX_HTML), 'property', 'og:image:alt')).toEqual(alts.es)
   })
@@ -187,8 +187,7 @@ describe('buildRouteShell', () => {
     })
     expect(person).toMatchObject({
       '@id': 'https://mi-portafolio-gonzalo.vercel.app/#person',
-      name: 'Gonzalo Martínez',
-      alternateName: 'Gonzalo Martínez García',
+      name: 'Gonzalo Martínez García',
       jobTitle: 'Full Stack Developer',
       url: 'https://mi-portafolio-gonzalo.vercel.app/',
       homeLocation: { '@type': 'Place', name: getProfile().locationEn },
@@ -203,7 +202,7 @@ describe('buildRouteShell', () => {
     const noscript = noScriptContent(shell)
 
     expect(shell.indexOf('<noscript>')).toBeLessThan(shell.indexOf('<div id="root">'))
-    expect(noscript).toContain('<h1>Gonzalo Martínez</h1>')
+    expect(noscript).toContain('<h1>Gonzalo Martínez García</h1>')
     expect(noscript).toContain('href="/experience/index.md"')
     expect(noscript).toContain('href="/experience/index.es.md"')
     expect(noscript).toContain(`href="mailto:${getProfile().email}"`)

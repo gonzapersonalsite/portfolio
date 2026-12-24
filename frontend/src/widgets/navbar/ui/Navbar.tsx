@@ -12,7 +12,7 @@ import './Navbar.css'
 const MOBILE_NAV_ID = 'mobile-navigation'
 
 const Brand: React.FC<{ logoText: string }> = ({ logoText }) => {
-  const accentStart = logoText.lastIndexOf(' ') + 1
+  const accentStart = logoText.indexOf(' ') + 1
   return (
     <>
       {logoText.slice(0, accentStart)}

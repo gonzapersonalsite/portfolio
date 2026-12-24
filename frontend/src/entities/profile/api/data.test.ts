@@ -28,8 +28,13 @@ describe('static profile content', () => {
   it('satisfies the essential field contract', () => {
     expect(data.id).toBe('profile')
     expect(data.email).toContain('@')
-    expect(data.alternateName.length).toBeGreaterThan(0)
     expect(data.logoText.length).toBeGreaterThan(0)
+  })
+
+  // #visible-brand-is-the-owner-name
+  it('writes one name in both languages and in the brand', () => {
+    expect(data.fullNameEs).toBe(data.fullNameEn)
+    expect(data.logoText).toBe(data.fullNameEn.toUpperCase())
   })
 
   it.each(BILINGUAL_FIELDS)('fills both languages of %s', (field) => {

@@ -574,25 +574,25 @@
     ],
     "images": [
       {
-        "base": "/images/projects/portfolio/00-portfolio_home-workbench-dark-en",
+        "base": "/images/projects/portfolio/00-portfolio_home-full-name-dark-en",
         "fullWidth": 1440,
         "altEn": "Portfolio home in the dark theme: location, open-to-work badge, headline, name and role, introduction and action buttons, beside a panel with the pixel goblin coding, the profile photo and four focus areas.",
         "altEs": "Inicio del portafolio en tema oscuro: ubicación, distintivo de disponibilidad, titular, nombre y puesto, presentación y botones de acción, junto a un panel con el duende programando, la foto de perfil y cuatro áreas de trabajo."
       },
       {
-        "base": "/images/projects/portfolio/01-portfolio_projects-workbench-dark-en",
+        "base": "/images/projects/portfolio/01-portfolio_projects-full-name-dark-en",
         "fullWidth": 1440,
         "altEn": "Portfolio projects page in the dark theme: heading, introduction, platform filters with counts and the first project card with its badges, a Preview and Architecture switch, description and cover.",
         "altEs": "Página de proyectos en tema oscuro: encabezado, introducción, filtros por plataforma con recuento y la primera tarjeta con sus insignias, un conmutador Vista/Arquitectura, la descripción y la portada."
       },
       {
-        "base": "/images/projects/portfolio/02-portfolio_architecture-workbench-dark-en",
+        "base": "/images/projects/portfolio/02-portfolio_architecture-full-name-dark-en",
         "fullWidth": 1440,
         "altEn": "A project card switched to Architecture in the dark theme: beside the description, a breakdown of layers and state, persistence, native bridge and verification, above the technology chips and buttons.",
         "altEs": "Una tarjeta de proyecto en vista Arquitectura en tema oscuro: junto a la descripción, una radiografía de capas y estado, persistencia, puente nativo y verificación, sobre las tecnologías y los botones."
       },
       {
-        "base": "/images/projects/portfolio/03-portfolio_about-workbench-dark-en",
+        "base": "/images/projects/portfolio/03-portfolio_about-full-name-dark-en",
         "fullWidth": 1440,
         "altEn": "Portfolio About page in the dark theme: the profile photo beside a headline, a short introduction to the author's background and way of working, and a personal motto in a quotation panel.",
         "altEs": "Página Sobre mí del portafolio en tema oscuro: la foto de perfil junto a un titular, una breve presentación de la trayectoria y la forma de trabajar del autor, y una frase personal en un panel de cita."

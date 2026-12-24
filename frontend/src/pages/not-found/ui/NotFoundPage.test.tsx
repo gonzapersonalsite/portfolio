@@ -51,7 +51,7 @@ describe('NotFoundPage', () => {
     expect(screen.getByTestId('terminal-scroll-area')).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Volver al inicio' }).getAttribute('href')).toBe('/')
     expect(screen.getByRole('link', { name: 'Ver proyectos' }).getAttribute('href')).toBe('/projects')
-    expect(document.title).toBe('Página no encontrada | Gonzalo Martínez')
+    expect(document.title).toBe('Página no encontrada | Gonzalo Martínez García')
     expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex')
   })
 
@@ -77,7 +77,7 @@ describe('NotFoundPage', () => {
     expect(screen.getByText(/bash: cd: \/en\/missing-page:/)).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Back to Home' }).getAttribute('href')).toBe('/en')
     expect(screen.getByRole('link', { name: 'View Projects' }).getAttribute('href')).toBe('/en/projects')
-    expect(document.title).toBe('Page Not Found | Gonzalo Martínez')
+    expect(document.title).toBe('Page Not Found | Gonzalo Martínez García')
   })
 
   it('executes interactive Linux terminal commands (help, ls, pwd, whoami, clear, and unknown)', () => {

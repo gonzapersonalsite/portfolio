@@ -114,8 +114,8 @@
     "nameEn": "SQL",
     "nameEs": "SQL",
     "level": 70,
-    "appliedEn": "Relational schemas in Quotidia (SQLite/Drift), NutriManager (SQLite/EF Core) and Globatecnic (PostgreSQL)",
-    "appliedEs": "Esquemas relacionales en Quotidia (SQLite/Drift), NutriManager (SQLite/EF Core) y Globatecnic (PostgreSQL)",
+    "appliedEn": "Relational schemas in Quotidia and Rememora (SQLite/Drift), NutriManager (SQLite/EF Core) and Globatecnic (PostgreSQL)",
+    "appliedEs": "Esquemas relacionales en Quotidia y Rememora (SQLite/Drift), NutriManager (SQLite/EF Core) y Globatecnic (PostgreSQL)",
     "category": "Database",
     "order": 12
   },
@@ -334,8 +334,8 @@
     "nameEn": "Flutter",
     "nameEs": "Flutter",
     "level": 70,
-    "appliedEn": "Quotidia, an Android planner published on Google Play (Riverpod, Drift and go_router)",
-    "appliedEs": "Quotidia, planificador Android publicado en Google Play (Riverpod, Drift y go_router)",
+    "appliedEn": "Quotidia, an Android planner published on Google Play, and Rememora, a flashcard app (Riverpod, Drift and go_router)",
+    "appliedEs": "Quotidia, planificador Android publicado en Google Play, y Rememora, aplicación de tarjetas de estudio (Riverpod, Drift y go_router)",
     "category": "Mobile",
     "order": 34
   },
@@ -344,8 +344,8 @@
     "nameEn": "Dart",
     "nameEs": "Dart",
     "level": 70,
-    "appliedEn": "Quotidia and the static-site generator that publishes Gonzalo Apps",
-    "appliedEs": "Quotidia y el generador de sitios estáticos que publica Gonzalo Apps",
+    "appliedEn": "Quotidia, Rememora and the static-site generator that publishes Gonzalo Apps",
+    "appliedEs": "Quotidia, Rememora y el generador de sitios estáticos que publica Gonzalo Apps",
     "category": "Mobile",
     "order": 35
   },
@@ -354,8 +354,8 @@
     "nameEn": "Kotlin",
     "nameEs": "Kotlin",
     "level": 55,
-    "appliedEn": "Native Android alarm screen and scheduling, bridged with Pigeon in Quotidia",
-    "appliedEs": "Pantalla nativa de alarmas de Android y su programación, conectadas con Pigeon en Quotidia",
+    "appliedEn": "Native Android alarm screen and scheduling, bridged with Pigeon in Quotidia, and reading aloud with the screen off in Rememora",
+    "appliedEs": "Pantalla nativa de alarmas de Android y su programación, conectadas con Pigeon en Quotidia, y lectura en voz alta con la pantalla apagada en Rememora",
     "category": "Mobile",
     "order": 36
   },

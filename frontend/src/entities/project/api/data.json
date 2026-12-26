@@ -117,6 +117,134 @@
     "order": 1
   },
   {
+    "id": "rememora",
+    "titleEn": "Rememora – Flashcards",
+    "titleEs": "Rememora – Tarjetas de estudio",
+    "descriptionEn": "Rememora is a flashcard app for Android that also runs on Windows. You write a question on one side and the answer on the other, and the app shows you each card again when it is time: sooner if you found it hard, later if you know it well. You can study offline, there is no account and there are no ads, and your decks stay on your device. It is not on Google Play yet.\\n\\nThe Today page gathers what there is to study from every deck. Cards can hold images, formulas or blanks to fill in; you write them one by one, paste a list or import a deck from Anki, another flashcard app. Rememora also reads your notes aloud from PDF, Word, EPUB or text files, even with the phone's screen off, and has a catalog of ready-made decks. The interface is in nine languages.\\n\\nIt is built with Flutter and keeps its data in SQLite through Drift. FSRS-6, an open spaced repetition algorithm, decides when each card comes back; it is written in Dart and checked against its published equations. On Android, a Kotlin service keeps the reading going in the background. The source code is private; I can walk you through it on request.",
+    "descriptionEs": "Rememora es una aplicación de tarjetas de estudio para Android que también funciona en Windows. Escribes una pregunta en una cara y la respuesta en la otra, y la aplicación te vuelve a enseñar cada tarjeta cuando toca: antes si te ha costado, más tarde si la sabes bien. Se puede estudiar sin conexión, no pide cuenta ni tiene anuncios, y tus mazos se quedan en tu dispositivo. Todavía no está en Google Play.\\n\\nLa página Hoy junta lo que toca estudiar de todos los mazos. Las tarjetas pueden llevar imágenes, fórmulas o huecos por completar; las escribes una a una, pegas una lista o importas un mazo de Anki, otra aplicación de tarjetas. Rememora también lee en voz alta tus apuntes en PDF, Word, EPUB o texto, incluso con la pantalla del teléfono apagada, y tiene un catálogo de mazos ya hechos. La interfaz está en nueve idiomas.\\n\\nEstá hecha con Flutter y guarda sus datos en SQLite mediante Drift. Cuándo vuelve cada tarjeta lo decide FSRS-6, un algoritmo abierto de repetición espaciada, escrito en Dart y comprobado con sus ecuaciones publicadas. En Android, un servicio en Kotlin mantiene la lectura en segundo plano. El código fuente es privado; si te interesa, te lo enseño.",
+    "architectureEn": [
+      {
+        "label": "Layers & state",
+        "detail": "One folder per feature, split into layers, with Riverpod and go_router; no feature can import another"
+      },
+      {
+        "label": "Algorithm",
+        "detail": "FSRS-6, a spaced repetition algorithm, in pure Dart and checked against its published equations"
+      },
+      {
+        "label": "Persistence",
+        "detail": "SQLite through Drift; every change to the database is tested with libraries made by earlier versions"
+      },
+      {
+        "label": "Native bridge",
+        "detail": "Kotlin for reading in the background, restoring reminders after a restart and receiving files from other apps"
+      },
+      {
+        "label": "Verification",
+        "detail": "Before every push, tests check architecture, behavior, per-layer coverage and screens in several sizes and languages"
+      }
+    ],
+    "architectureEs": [
+      {
+        "label": "Capas y estado",
+        "detail": "Una carpeta por funcionalidad, separada en capas, con Riverpod y go_router; ninguna puede importar otra"
+      },
+      {
+        "label": "Algoritmo",
+        "detail": "FSRS-6, un algoritmo de repetición espaciada, en Dart puro y comprobado con sus ecuaciones publicadas"
+      },
+      {
+        "label": "Persistencia",
+        "detail": "SQLite mediante Drift; cada cambio de la base de datos se prueba con bibliotecas creadas por versiones anteriores"
+      },
+      {
+        "label": "Puente nativo",
+        "detail": "Kotlin para leer en segundo plano, recuperar los recordatorios tras un reinicio y recibir archivos de otras aplicaciones"
+      },
+      {
+        "label": "Verificación",
+        "detail": "Antes de cada push, las pruebas comprueban arquitectura, comportamiento, cobertura por capa y pantallas en varios tamaños e idiomas"
+      }
+    ],
+    "technologies": [
+      "Flutter",
+      "Dart",
+      "Kotlin",
+      "Riverpod",
+      "Drift (SQLite)",
+      "go_router",
+      "FSRS",
+      "PDFium",
+      "Firebase Hosting",
+      "i18n (EN/ES/DE/FR/IT/JA/PT/RU/ZH)"
+    ],
+    "images": [
+      {
+        "base": "/images/projects/rememora/00-rememora_cover",
+        "fullWidth": 1920,
+        "altEn": "Three Rememora screens on an amber background: the Today page with the day's decks, a card with its answer, and notes being read aloud.",
+        "altEs": "Tres pantallas de Rememora sobre fondo ámbar: la página Hoy con los mazos del día, una tarjeta con su respuesta y unos apuntes leídos en voz alta."
+      },
+      {
+        "base": "/images/projects/rememora/01-rememora_answered-card",
+        "fullWidth": 1548,
+        "altEn": "A Rememora card already answered: the question in English, the answer in Spanish and four buttons to say how well you remembered it. Each button says when the card would come back: later today, or in 9, 11 or 16 days.",
+        "altEs": "Tarjeta de Rememora ya respondida: la pregunta en inglés, la respuesta en español y cuatro botones para decir qué tal la has recordado. Cada botón dice cuándo volvería la tarjeta: hoy mismo o en 9, 11 o 16 días."
+      },
+      {
+        "base": "/images/projects/rememora/02-rememora_today",
+        "fullWidth": 1548,
+        "altEn": "Rememora's Today page: 34 cards from five decks. At the top, the deck to start with and the button to study its 11 cards; below, the other four decks with the cards each one has for today.",
+        "altEs": "Página Hoy de Rememora: 34 tarjetas de cinco mazos. Arriba, el mazo por el que empezar y el botón para estudiar sus 11 tarjetas; debajo, los otros cuatro mazos con las tarjetas que tiene hoy cada uno."
+      },
+      {
+        "base": "/images/projects/rememora/03-rememora_listen",
+        "fullWidth": 1548,
+        "altEn": "Class notes about the shoulder read aloud by Rememora: the sentence being spoken is marked, and below are the time left, the pause button and the ones to go back or forward a sentence.",
+        "altEs": "Apuntes de clase sobre el hombro leídos en voz alta por Rememora: la frase que suena está marcada, y debajo aparecen el tiempo que queda, el botón de pausa y los de ir a la frase anterior o a la siguiente."
+      },
+      {
+        "base": "/images/projects/rememora/04-rememora_typed-answer",
+        "fullWidth": 1548,
+        "altEn": "A Rememora card that is answered by typing: the picture is a ginkgo leaf, the answer typed was “Ginko”, and the app marks the letter that was missing.",
+        "altEs": "Tarjeta de Rememora que se responde escribiendo: la imagen es una hoja de ginkgo, la respuesta escrita fue «Ginko» y la aplicación marca la letra que faltaba."
+      },
+      {
+        "base": "/images/projects/rememora/05-rememora_pasted-list",
+        "fullWidth": 1548,
+        "altEn": "Four Rememora cards about to be created from a pasted list: each line has a word in English, a semicolon and its translation, and becomes a card that you can check first.",
+        "altEs": "Cuatro tarjetas de Rememora a punto de crearse desde una lista pegada: cada línea lleva una palabra en inglés, un punto y coma y su traducción, y se convierte en una tarjeta que se puede revisar antes."
+      },
+      {
+        "base": "/images/projects/rememora/06-rememora_catalog",
+        "fullWidth": 1548,
+        "altEn": "The beginning of Rememora's catalog of ready-made decks: first phrases in English, Spanish, French, German, Italian, Brazilian Portuguese and Japanese, with the number of cards, the subject and the size of each deck.",
+        "altEs": "Principio del catálogo de mazos ya hechos de Rememora: primeras frases en inglés, español, francés, alemán, italiano, portugués de Brasil y japonés, con el número de tarjetas, el tema y el tamaño de cada mazo."
+      },
+      {
+        "base": "/images/projects/rememora/07-rememora_progress",
+        "fullWidth": 1548,
+        "altEn": "Rememora's Progress page: 93% of answers remembered in the last 30 days, and the 223 cards spread over four stages: new, learning, settling and mastered.",
+        "altEs": "Página Progreso de Rememora: un 93 % de respuestas recordadas en los últimos 30 días y las 223 tarjetas repartidas en cuatro etapas: nuevas, aprendiendo, asentándose y dominadas."
+      },
+      {
+        "base": "/images/projects/rememora/08-rememora_styles",
+        "fullWidth": 1548,
+        "altEn": "Choosing Rememora's colors: three styles, Ink, Paper and Plum, each with a light and a dark version. The screen is in dark mode.",
+        "altEs": "Elección de los colores de Rememora: tres estilos, Tinta, Papel y Ciruela, cada uno con una versión clara y otra oscura. La pantalla está en modo oscuro."
+      }
+    ],
+    "links": [
+      {
+        "kind": "site",
+        "url": "https://gonzaloapps.es/apps/rememora/"
+      }
+    ],
+    "type": "MOBILE",
+    "featured": true,
+    "order": 2
+  },
+  {
     "id": "license-generator",
     "titleEn": "License Generator",
     "titleEs": "License Generator",
@@ -215,7 +343,7 @@
     ],
     "type": "DESKTOP",
     "featured": true,
-    "order": 2
+    "order": 3
   },
   {
     "id": "gonzaloapps-site",
@@ -295,7 +423,7 @@
     ],
     "type": "WEB",
     "featured": true,
-    "order": 3
+    "order": 4
   },
   {
     "id": "kanban-board",
@@ -373,7 +501,7 @@
     ],
     "type": "WEB",
     "featured": false,
-    "order": 4
+    "order": 5
   },
   {
     "id": "nutrimanager",
@@ -458,7 +586,7 @@
     ],
     "type": "DESKTOP",
     "featured": false,
-    "order": 5
+    "order": 6
   },
   {
     "id": "pokedex",
@@ -530,7 +658,7 @@
     ],
     "type": "WEB",
     "featured": false,
-    "order": 6
+    "order": 7
   },
   {
     "id": "portfolio",
@@ -610,6 +738,6 @@
     ],
     "type": "WEB",
     "featured": false,
-    "order": 7
+    "order": 8
   }
 ]

@@ -391,13 +391,13 @@
     ],
     "images": [
       {
-        "base": "/images/projects/gonzaloapps-site/00-gonzaloapps-site_home-en",
+        "base": "/images/projects/gonzaloapps-site/00-gonzaloapps-site_home-with-flashcard-app-en",
         "fullWidth": 1440,
         "altEn": "Gonzalo Apps home page in English: the gonzaloapps.es banner and the applications section with the Quotidia, License Generator and Rememora entries.",
         "altEs": "Página de inicio de Gonzalo Apps en inglés: el banner de gonzaloapps.es y la sección de aplicaciones con las fichas de Quotidia, License Generator y Rememora."
       },
       {
-        "base": "/images/projects/gonzaloapps-site/01-gonzaloapps-site_apps-list",
+        "base": "/images/projects/gonzaloapps-site/01-gonzaloapps-site_apps-list-with-flashcard-app",
         "fullWidth": 1440,
         "altEn": "Gonzalo Apps applications page, listing Quotidia, License Generator, Rememora and desk-steward with their short descriptions.",
         "altEs": "Página de aplicaciones de Gonzalo Apps, con Quotidia, License Generator, Rememora y desk-steward y sus descripciones breves."
@@ -409,7 +409,7 @@
         "altEs": "Página de Quotidia en inglés en Gonzalo Apps, con el icono de la Q y el calendario, la captura del horario del día con estilo de papel en su galería y una descripción que nombra sus notas."
       },
       {
-        "base": "/images/projects/gonzaloapps-site/03-gonzaloapps-site_home-es",
+        "base": "/images/projects/gonzaloapps-site/03-gonzaloapps-site_home-with-flashcard-app-es",
         "fullWidth": 1440,
         "altEn": "Gonzalo Apps home page in Spanish, with the same banner and the Quotidia, License Generator and Rememora entries translated.",
         "altEs": "Página de inicio de Gonzalo Apps en español, con el mismo banner y las fichas de Quotidia, License Generator y Rememora traducidas."
@@ -708,7 +708,7 @@
         "altEs": "Inicio del portafolio en tema oscuro: ubicación, distintivo de disponibilidad, titular, nombre y puesto, presentación y botones de acción, junto a un panel con el duende programando, la foto de perfil y cuatro áreas de trabajo."
       },
       {
-        "base": "/images/projects/portfolio/01-portfolio_projects-full-name-dark-en",
+        "base": "/images/projects/portfolio/01-portfolio_projects-with-rememora-dark-en",
         "fullWidth": 1440,
         "altEn": "Portfolio projects page in the dark theme: heading, introduction, platform filters with counts and the first project card with its badges, a Preview and Architecture switch, description and cover.",
         "altEs": "Página de proyectos en tema oscuro: encabezado, introducción, filtros por plataforma con recuento y la primera tarjeta con sus insignias, un conmutador Vista/Arquitectura, la descripción y la portada."

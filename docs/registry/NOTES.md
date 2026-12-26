@@ -1,7 +1,7 @@
 # Notas de desarrollo (índice)
 
 GENERADO por tools/board desde `docs/registry/deliveries/` y `docs/registry/lessons/`. No editar a mano: se reescribe.
-board-fingerprint:fec1138807b0c2ec — su contenido cambió por última vez el 2026-12-24.
+board-fingerprint:9168116393249be8 — su contenido cambió por última vez el 2026-12-26.
 
 Cada entrega es un fichero `docs/registry/deliveries/<fecha>-<tema>.md` con lo que se hizo, cómo se
 verificó y qué costó; cada lección es un fichero `docs/registry/lessons/<identidad>.md` y se cita como
@@ -9,8 +9,9 @@ verificó y qué costó; cada lección es un fichero `docs/registry/lessons/<ide
 entregas dicen cómo llegó a estar así. Aquí van las más recientes de cada clase; todas,
 mes a mes, en su índice del mes.
 
-## Entregas (41; aquí las 20 más recientes)
+## Entregas (42; aquí las 20 más recientes)
 
+- 2026-12-26 `#2026-12-26-quotidia-texts-say-schedule-not-agenda` Los textos de Quotidia dicen «horario» donde decían «agenda»
 - 2026-12-24 `#2026-12-24-company-name-work-mode-and-named-technologies` El portafolio nombra la empresa como el resto de sitios, dice dónde trabaja el dueño y nombra las tecnologías que enseñan sus otros perfiles
 - 2026-12-24 `#2026-12-24-experience-title-dates-and-linkedin-url` La experiencia y el perfil dicen lo mismo que LinkedIn (puesto de Globatecnic, fechas de Informática JJ, qué busca y dirección nueva)
 - 2026-12-24 `#2026-12-24-full-name-everywhere` El nombre completo del dueño pasa a ser el único en todo el portafolio
@@ -30,7 +31,6 @@ mes a mes, en su índice del mes.
 - 2026-11-25 `#2026-11-25-mesa-de-taller-redesign-and-mui-source-removal` Migración completa de frontend/src a Mesa de Taller sin Material UI
 - 2026-11-25 `#2026-11-25-native-dialog-project-gallery` Galería nativa de proyectos sobre dialog sin Material UI
 - 2026-11-25 `#2026-11-25-workbench-branding-and-mui-package-removal` Identidad Mesa de Taller en favicon y tarjeta social y retirada de MUI
-- 2026-11-24 `#2026-11-24-design-guide-and-current-operations-docs` Guía de diseño, documentos de operación al día y los iconos que no seguían el tamaño de letra
 
 ## Lecciones (7; aquí las 7 más recientes)
 
@@ -44,7 +44,7 @@ mes a mes, en su índice del mes.
 
 ## Por mes (4 índices)
 
-- `docs/registry/index/notes-2026-12.md` — 2026-12: 9 entregas, 0 lecciones
+- `docs/registry/index/notes-2026-12.md` — 2026-12: 10 entregas, 0 lecciones
 - `docs/registry/index/notes-2026-11.md` — 2026-11: 17 entregas, 0 lecciones
 - `docs/registry/index/notes-2026-10.md` — 2026-10: 15 entregas, 0 lecciones
 - `docs/registry/index/notes-2026-09.md` — 2026-09: 0 entregas, 7 lecciones

@@ -1,7 +1,7 @@
 # Notas de desarrollo (índice)
 
 GENERADO por tools/board desde `docs/registry/deliveries/` y `docs/registry/lessons/`. No editar a mano: se reescribe.
-board-fingerprint:343367f2b0cc8307 — su contenido cambió por última vez el 2026-12-26.
+board-fingerprint:2d65dd927befa43d — su contenido cambió por última vez el 2026-12-26.
 
 Cada entrega es un fichero `docs/registry/deliveries/<fecha>-<tema>.md` con lo que se hizo, cómo se
 verificó y qué costó; cada lección es un fichero `docs/registry/lessons/<identidad>.md` y se cita como
@@ -9,10 +9,11 @@ verificó y qué costó; cada lección es un fichero `docs/registry/lessons/<ide
 entregas dicen cómo llegó a estar así. Aquí van las más recientes de cada clase; todas,
 mes a mes, en su índice del mes.
 
-## Entregas (44; aquí las 20 más recientes)
+## Entregas (45; aquí las 20 más recientes)
 
 - 2026-12-26 `#2026-12-26-captures-with-rememora-new-texts` Las capturas que enseñaban los textos anteriores de Rememora se rehacen
 - 2026-12-26 `#2026-12-26-quotidia-texts-say-schedule-not-agenda` Los textos de Quotidia dicen «horario» donde decían «agenda»
+- 2026-12-26 `#2026-12-26-rememora-in-closed-testing` La ficha de Rememora dice que está en prueba cerrada
 - 2026-12-26 `#2026-12-26-rememora-joins-the-featured-projects` Rememora entra en los proyectos destacados con su portada y sus ocho pantallas
 - 2026-12-24 `#2026-12-24-company-name-work-mode-and-named-technologies` El portafolio nombra la empresa como el resto de sitios, dice dónde trabaja el dueño y nombra las tecnologías que enseñan sus otros perfiles
 - 2026-12-24 `#2026-12-24-experience-title-dates-and-linkedin-url` La experiencia y el perfil dicen lo mismo que LinkedIn (puesto de Globatecnic, fechas de Informática JJ, qué busca y dirección nueva)
@@ -30,7 +31,6 @@ mes a mes, en su índice del mes.
 - 2026-11-26 `#2026-11-26-f3-closed-with-the-typeface-confirmed` F3 se cierra con la tipografía confirmada por el dueño
 - 2026-11-26 `#2026-11-26-nutrimanager-captures-and-profile-alignment` Capturas de NutriManager rehechas, el andamio fuera de las estadísticas de lenguaje y el perfil alineado
 - 2026-11-26 `#2026-11-26-workbench-cross-review-and-finish` Revisión transversal y acabado de «Mesa de Taller»
-- 2026-11-25 `#2026-11-25-mesa-de-taller-redesign-and-mui-source-removal` Migración completa de frontend/src a Mesa de Taller sin Material UI
 
 ## Lecciones (7; aquí las 7 más recientes)
 
@@ -44,7 +44,7 @@ mes a mes, en su índice del mes.
 
 ## Por mes (4 índices)
 
-- `docs/registry/index/notes-2026-12.md` — 2026-12: 12 entregas, 0 lecciones
+- `docs/registry/index/notes-2026-12.md` — 2026-12: 13 entregas, 0 lecciones
 - `docs/registry/index/notes-2026-11.md` — 2026-11: 17 entregas, 0 lecciones
 - `docs/registry/index/notes-2026-10.md` — 2026-10: 15 entregas, 0 lecciones
 - `docs/registry/index/notes-2026-09.md` — 2026-09: 0 entregas, 7 lecciones

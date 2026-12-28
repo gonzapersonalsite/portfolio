@@ -120,8 +120,8 @@
     "id": "rememora",
     "titleEn": "Rememora – Flashcards",
     "titleEs": "Rememora – Tarjetas de estudio",
-    "descriptionEn": "Rememora is a flashcard app for Android that also runs on Windows. You write a question on one side and the answer on the other, and the app shows you each card again when it is time: sooner if you found it hard, later if you know it well. You can study offline, there is no account and there are no ads, and your decks stay on your device. It is in closed testing on Google Play.\\n\\nThe Today page gathers what there is to study from every deck. Cards can hold images, formulas or blanks to fill in; you write them one by one, paste a list or import a deck from Anki, another flashcard app. Rememora also reads your notes aloud from PDF, Word, EPUB or text files, even with the phone's screen off, and has a catalog of ready-made decks. The interface is in nine languages.\\n\\nIt is built with Flutter and keeps its data in SQLite through Drift. FSRS-6, an open spaced repetition algorithm, decides when each card comes back; it is written in Dart and checked against its published equations. On Android, a Kotlin service keeps the reading going in the background. The source code is private; I can walk you through it on request.",
-    "descriptionEs": "Rememora es una aplicación de tarjetas de estudio para Android que también funciona en Windows. Escribes una pregunta en una cara y la respuesta en la otra, y la aplicación te vuelve a enseñar cada tarjeta cuando toca: antes si te ha costado, más tarde si la sabes bien. Se puede estudiar sin conexión, no pide cuenta ni tiene anuncios, y tus mazos se quedan en tu dispositivo. Está en prueba cerrada en Google Play.\\n\\nLa página Hoy junta lo que toca estudiar de todos los mazos. Las tarjetas pueden llevar imágenes, fórmulas o huecos por completar; las escribes una a una, pegas una lista o importas un mazo de Anki, otra aplicación de tarjetas. Rememora también lee en voz alta tus apuntes en PDF, Word, EPUB o texto, incluso con la pantalla del teléfono apagada, y tiene un catálogo de mazos ya hechos. La interfaz está en nueve idiomas.\\n\\nEstá hecha con Flutter y guarda sus datos en SQLite mediante Drift. Cuándo vuelve cada tarjeta lo decide FSRS-6, un algoritmo abierto de repetición espaciada, escrito en Dart y comprobado con sus ecuaciones publicadas. En Android, un servicio en Kotlin mantiene la lectura en segundo plano. El código fuente es privado; si te interesa, te lo enseño.",
+    "descriptionEn": "Rememora is a flashcard app for Android that also runs on Windows. You write a question on one side and the answer on the other, and the app shows you each card again when it is time: sooner if you found it hard, later if you know it well. You can study offline, there is no account and there are no ads, and your decks stay on your device. If you want, you can also have the same on all your Android devices through your own Google Drive. It is in closed testing on Google Play.\\n\\nThe Today page gathers what there is to study from every deck. Cards can hold images, formulas or blanks to fill in; you write them one by one, paste a list or import a deck from Anki, another flashcard app. Rememora also reads your notes aloud from PDF, Word, EPUB or text files and plays your own recordings, even with the phone's screen off, and has a catalog of ready-made decks. The interface is in nine languages.\\n\\nIt is built with Flutter and keeps its data in SQLite through Drift. FSRS-6, an open spaced repetition algorithm, decides when each card comes back; it is written in Dart and checked against its published equations. On Android, a Kotlin service keeps the sound going in the background. Synchronization has no server: each device writes its own files in a hidden folder of the person's Google Drive and merges the changes of the others. The source code is private; I can walk you through it on request.",
+    "descriptionEs": "Rememora es una aplicación de tarjetas de estudio para Android que también funciona en Windows. Escribes una pregunta en una cara y la respuesta en la otra, y la aplicación te vuelve a enseñar cada tarjeta cuando toca: antes si te ha costado, más tarde si la sabes bien. Se puede estudiar sin conexión, no pide cuenta ni tiene anuncios, y tus mazos se quedan en tu dispositivo. Si quieres, también puedes tener lo mismo en todos tus dispositivos Android mediante tu propio Google Drive. Está en prueba cerrada en Google Play.\\n\\nLa página Hoy junta lo que toca estudiar de todos los mazos. Las tarjetas pueden llevar imágenes, fórmulas o huecos por completar; las escribes una a una, pegas una lista o importas un mazo de Anki, otra aplicación de tarjetas. Rememora también lee en voz alta tus apuntes en PDF, Word, EPUB o texto y reproduce tus grabaciones, incluso con la pantalla del teléfono apagada, y tiene un catálogo de mazos ya hechos. La interfaz está en nueve idiomas.\\n\\nEstá hecha con Flutter y guarda sus datos en SQLite mediante Drift. Cuándo vuelve cada tarjeta lo decide FSRS-6, un algoritmo abierto de repetición espaciada, escrito en Dart y comprobado con sus ecuaciones publicadas. En Android, un servicio en Kotlin mantiene el sonido en segundo plano. La sincronización no tiene servidor: cada dispositivo escribe sus propios archivos en una carpeta oculta del Google Drive de la persona y une los cambios de los demás. El código fuente es privado; si te interesa, te lo enseño.",
     "architectureEn": [
       {
         "label": "Layers & state",
@@ -133,11 +133,11 @@
       },
       {
         "label": "Persistence",
-        "detail": "SQLite through Drift; every change to the database is tested with libraries made by earlier versions"
+        "detail": "SQLite through Drift, tested with libraries made by earlier versions; optional sync through a private Google Drive folder"
       },
       {
         "label": "Native bridge",
-        "detail": "Kotlin for reading in the background, restoring reminders after a restart and receiving files from other apps"
+        "detail": "Kotlin for reading and playing recordings in the background, restoring reminders after a restart and receiving files from other apps"
       },
       {
         "label": "Verification",
@@ -155,11 +155,11 @@
       },
       {
         "label": "Persistencia",
-        "detail": "SQLite mediante Drift; cada cambio de la base de datos se prueba con bibliotecas creadas por versiones anteriores"
+        "detail": "SQLite mediante Drift, probada con bibliotecas creadas por versiones anteriores; sincronización opcional y privada con Google Drive"
       },
       {
         "label": "Puente nativo",
-        "detail": "Kotlin para leer en segundo plano, recuperar los recordatorios tras un reinicio y recibir archivos de otras aplicaciones"
+        "detail": "Kotlin para leer y reproducir grabaciones en segundo plano, recuperar los recordatorios tras un reinicio y recibir archivos de otras aplicaciones"
       },
       {
         "label": "Verificación",
@@ -175,6 +175,7 @@
       "go_router",
       "FSRS",
       "PDFium",
+      "Google Drive API",
       "Firebase Hosting",
       "i18n (EN/ES/DE/FR/IT/JA/PT/RU/ZH)"
     ],
@@ -204,34 +205,34 @@
         "altEs": "Apuntes de clase sobre el hombro leídos en voz alta por Rememora: la frase que suena está marcada, y debajo aparecen el tiempo que queda, el botón de pausa y los de ir a la frase anterior o a la siguiente."
       },
       {
-        "base": "/images/projects/rememora/04-rememora_typed-answer",
+        "base": "/images/projects/rememora/04-rememora_recording",
+        "fullWidth": 1548,
+        "altEn": "A recorded class in Rememora, 19 minutes in: under its title are the notes written about it, with the minute each one speaks of. Below, the time left, the pause button and the ones to go back or forward 15 seconds.",
+        "altEs": "Una clase grabada en Rememora, que va por el minuto 19: bajo su título están las notas escritas sobre ella, con el minuto del que habla cada una. Debajo, el tiempo que queda, el botón de pausa y los de retroceder o avanzar 15 segundos."
+      },
+      {
+        "base": "/images/projects/rememora/05-rememora_typed-answer",
         "fullWidth": 1548,
         "altEn": "A Rememora card that is answered by typing: the picture is a ginkgo leaf, the answer typed was “Ginko”, and the app marks the letter that was missing.",
         "altEs": "Tarjeta de Rememora que se responde escribiendo: la imagen es una hoja de ginkgo, la respuesta escrita fue «Ginko» y la aplicación marca la letra que faltaba."
       },
       {
-        "base": "/images/projects/rememora/05-rememora_pasted-list",
+        "base": "/images/projects/rememora/06-rememora_pasted-list",
         "fullWidth": 1548,
         "altEn": "Four Rememora cards about to be created from a pasted list: each line has a word in English, a semicolon and its translation, and becomes a card that you can check first.",
         "altEs": "Cuatro tarjetas de Rememora a punto de crearse desde una lista pegada: cada línea lleva una palabra en inglés, un punto y coma y su traducción, y se convierte en una tarjeta que se puede revisar antes."
       },
       {
-        "base": "/images/projects/rememora/06-rememora_catalog",
+        "base": "/images/projects/rememora/07-rememora_catalog",
         "fullWidth": 1548,
         "altEn": "The beginning of Rememora's catalog of ready-made decks: first phrases in English, Spanish, French, German, Italian, Brazilian Portuguese and Japanese, with the number of cards, the subject and the size of each deck.",
         "altEs": "Principio del catálogo de mazos ya hechos de Rememora: primeras frases en inglés, español, francés, alemán, italiano, portugués de Brasil y japonés, con el número de tarjetas, el tema y el tamaño de cada mazo."
       },
       {
-        "base": "/images/projects/rememora/07-rememora_progress",
+        "base": "/images/projects/rememora/08-rememora_progress",
         "fullWidth": 1548,
         "altEn": "Rememora's Progress page: 93% of answers remembered in the last 30 days, and the 223 cards spread over four stages: new, learning, settling and mastered.",
         "altEs": "Página Progreso de Rememora: un 93 % de respuestas recordadas en los últimos 30 días y las 223 tarjetas repartidas en cuatro etapas: nuevas, aprendiendo, asentándose y dominadas."
-      },
-      {
-        "base": "/images/projects/rememora/08-rememora_styles",
-        "fullWidth": 1548,
-        "altEn": "Choosing Rememora's colors: three styles, Ink, Paper and Plum, each with a light and a dark version. The screen is in dark mode.",
-        "altEs": "Elección de los colores de Rememora: tres estilos, Tinta, Papel y Ciruela, cada uno con una versión clara y otra oscura. La pantalla está en modo oscuro."
       }
     ],
     "links": [
@@ -397,7 +398,7 @@
         "altEs": "Página de inicio de Gonzalo Apps en inglés: el banner de gonzaloapps.es y la sección de aplicaciones con las fichas de Quotidia, License Generator y Rememora."
       },
       {
-        "base": "/images/projects/gonzaloapps-site/01-gonzaloapps-site_apps-list-with-flashcard-app",
+        "base": "/images/projects/gonzaloapps-site/01-gonzaloapps-site_apps-list-with-recordings",
         "fullWidth": 1440,
         "altEn": "Gonzalo Apps applications page, listing Quotidia, License Generator, Rememora and desk-steward with their short descriptions.",
         "altEs": "Página de aplicaciones de Gonzalo Apps, con Quotidia, License Generator, Rememora y desk-steward y sus descripciones breves."
@@ -409,7 +410,7 @@
         "altEs": "Página de Quotidia en inglés en Gonzalo Apps, con el icono de la Q y el calendario, la captura del horario del día con estilo de papel en su galería y una descripción que nombra sus notas."
       },
       {
-        "base": "/images/projects/gonzaloapps-site/03-gonzaloapps-site_home-with-flashcard-app-es",
+        "base": "/images/projects/gonzaloapps-site/03-gonzaloapps-site_home-with-recordings-es",
         "fullWidth": 1440,
         "altEn": "Gonzalo Apps home page in Spanish, with the same banner and the Quotidia, License Generator and Rememora entries translated.",
         "altEs": "Página de inicio de Gonzalo Apps en español, con el mismo banner y las fichas de Quotidia, License Generator y Rememora traducidas."

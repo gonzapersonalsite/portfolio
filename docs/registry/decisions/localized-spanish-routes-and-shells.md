@@ -1,7 +1,7 @@
 ---
 title: Rutas localizadas por idioma (raíz en español y /en en inglés) y shells HTML estáticos
 state: confirmed
-date: 2026-10-20
+date: 2026-12-29
 domain: localization
 phase: F2
 ---
@@ -18,11 +18,11 @@ del ecosistema web (`gonzaloapps-site` en `gonzaloapps.es` y `kanban-board-app`)
   `/en/projects`, `/en/contact`), derivadas de `APP_ROUTES` mediante
   `localizedPath` y `pathnameLanguage` en `frontend/src/shared/config/routes.ts`.
 - **Sincronización bidireccional URL ↔ idioma sin recarga:** `resolveInitialLanguage`
-  (`frontend/src/shared/config/language.ts`) resuelve `?lang=es|en` > prefijo
-  `/en` en la ruta > `localStorage` > `navigator.language` > `'es'`
-  (`DEFAULT_LANGUAGE`). En
+  (`frontend/src/shared/config/language.ts`) elige el idioma con el que arranca
+  la visita, en el orden que fija
+  `#the-browser-language-does-not-choose-the-page-language`. En
   `frontend/src/features/language-switch/ui/LanguageProvider.tsx`, cambiar el
-  idioma o arrancar con inglés detectado sincroniza la URL hacia la ruta del
+  idioma o arrancar con el inglés guardado sincroniza la URL hacia la ruta del
   idioma activo (`/about` ↔ `/en/about`), navegar a una ruta `/en/...` activa
   `'en'`, y `?lang=es|en` sigue admitiéndose como override explícito que guarda
   la preferencia y limpia el parámetro hacia la ruta localizada.

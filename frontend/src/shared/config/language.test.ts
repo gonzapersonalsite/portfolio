@@ -16,16 +16,16 @@ describe('toSupportedLanguage', () => {
 })
 
 describe('resolveInitialLanguage', () => {
-  it('prefers a ?lang= link, then a /en path, then the saved choice, then the browser', () => {
-    expect(resolveInitialLanguage({ path: null, query: 'es', stored: 'en', browser: 'en-US' })).toBe('es')
-    expect(resolveInitialLanguage({ path: 'en', query: 'es', stored: 'en', browser: 'en-US' })).toBe('es')
-    expect(resolveInitialLanguage({ path: 'en', query: null, stored: 'es', browser: 'es-ES' })).toBe('en')
-    expect(resolveInitialLanguage({ path: null, query: null, stored: 'en', browser: 'es-ES' })).toBe('en')
-    expect(resolveInitialLanguage({ path: null, query: null, stored: null, browser: 'en-US' })).toBe('en')
+  it('prefers a ?lang= link, then a /en path, then the saved choice, then Spanish', () => {
+    expect(resolveInitialLanguage({ path: null, query: 'es', stored: 'en' })).toBe('es')
+    expect(resolveInitialLanguage({ path: 'en', query: 'es', stored: 'en' })).toBe('es')
+    expect(resolveInitialLanguage({ path: 'en', query: null, stored: 'es' })).toBe('en')
+    expect(resolveInitialLanguage({ path: null, query: null, stored: 'en' })).toBe('en')
+    expect(resolveInitialLanguage({ path: null, query: null, stored: null })).toBe('es')
   })
 
   it('skips values it cannot use and falls back to Spanish', () => {
-    expect(resolveInitialLanguage({ path: 'fr', query: 'fr', stored: 'de', browser: 'en-GB' })).toBe('en')
-    expect(resolveInitialLanguage({ path: null, query: null, stored: 'fr', browser: 'pt-BR' })).toBe('es')
+    expect(resolveInitialLanguage({ path: 'fr', query: 'fr', stored: 'en-GB' })).toBe('en')
+    expect(resolveInitialLanguage({ path: null, query: null, stored: 'fr' })).toBe('es')
   })
 })

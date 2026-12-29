@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import React from 'react'
-import { MemoryRouter, useLocation } from 'react-router-dom'
+import { BrowserRouter, MemoryRouter, useLocation } from 'react-router-dom'
 import { useLanguage, LanguageProvider } from '@/features/language-switch'
-import { i18n } from '@/shared/config'
+import { APP_ROUTES, i18n } from '@/shared/config'
 
 const renderLanguage = (initialEntry = '/') =>
   renderHook(
@@ -38,8 +38,8 @@ describe('LanguageProvider', () => {
     expect(document.documentElement.lang).toBe('en')
   })
 
-  it('does not save a language it only detected, so a later visit detects it again', () => {
-    renderLanguage()
+  it('does not save the language of the address, which the visitor did not choose', () => {
+    renderLanguage('/en/about')
 
     expect(window.localStorage.getItem('language')).toBeNull()
   })
@@ -110,5 +110,46 @@ describe('LanguageProvider', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
     expect(() => renderHook(() => useLanguage())).toThrow('useLanguage must be used within a LanguageProvider')
     spy.mockRestore()
+  })
+})
+
+// i18n resolves the language of a visit when its module loads, so each visit loads the modules again.
+const visit = async (address: string) => {
+  window.history.replaceState(null, '', address)
+  vi.resetModules()
+  const site = await import('@/features/language-switch')
+
+  return renderHook(() => ({ language: site.useLanguage().language, pathname: useLocation().pathname }), {
+    wrapper: ({ children }: { children: React.ReactNode }) => (
+      <BrowserRouter>
+        <site.LanguageProvider>{children}</site.LanguageProvider>
+      </BrowserRouter>
+    ),
+  })
+}
+
+describe('a visit from an English browser', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+    vi.spyOn(window.navigator, 'language', 'get').mockReturnValue('en-US')
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it.each(APP_ROUTES)('stays at the Spanish address $path, in Spanish', async ({ path }) => {
+    const { result } = await visit(path)
+
+    expect(result.current).toEqual({ language: 'es', pathname: path })
+    expect(document.documentElement.lang).toBe('es')
+  })
+
+  it('goes from a Spanish address to the English one when the visitor chose English before', async () => {
+    window.localStorage.setItem('language', 'en')
+
+    const { result } = await visit('/about')
+
+    expect(result.current).toEqual({ language: 'en', pathname: '/en/about' })
   })
 })

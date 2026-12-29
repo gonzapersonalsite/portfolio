@@ -194,7 +194,13 @@ describe('buildRouteShell', () => {
       knowsAbout: getCoreSkills().map((skill) => skill.nameEn),
     })
     expect(person?.knowsLanguage).toContain('Spanish')
-    expect((person?.sameAs as string[]).every((link) => link.startsWith('https://'))).toBe(true)
+    expect(person?.sameAs).toEqual([getProfile().githubUrl, getProfile().linkedinUrl, 'https://gonzaloapps.es/'])
+  })
+
+  it('names the applications site by the address its project card links', () => {
+    const appsSiteCard = getAllProjects().find((project) => project.id === 'gonzaloapps-site')
+
+    expect(appsSiteCard?.links.map((link) => link.url)).toContain(getProfile().appsSiteUrl)
   })
 
   it('tells visitors without JavaScript who this is and where the text version is', () => {

@@ -27,6 +27,7 @@ export interface Profile {
   email: string
   githubUrl: string
   linkedinUrl: string
+  appsSiteUrl: string
   locationEn: string
   locationEs: string
   logoText: string

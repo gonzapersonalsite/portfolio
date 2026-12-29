@@ -66,7 +66,7 @@ const structuredData = (): string => {
         homeLocation: { '@type': 'Place', name: profile.locationEn },
         knowsAbout: getCoreSkills().map((skill) => skill.nameEn),
         knowsLanguage: getAllSpokenLanguages().map((language) => language.nameEn),
-        sameAs: [profile.githubUrl, profile.linkedinUrl],
+        sameAs: [profile.githubUrl, profile.linkedinUrl, profile.appsSiteUrl],
       },
     ],
   }

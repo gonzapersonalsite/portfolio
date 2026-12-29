@@ -20,13 +20,9 @@ export interface LanguageSources {
   path?: string | null
   query: string | null
   stored: string | null
-  browser: string | null
 }
 
-// An explicit `?lang=` parameter or `/en` path wins over the visitor's saved choice, which wins over the browser setting.
-export const resolveInitialLanguage = ({ path, query, stored, browser }: LanguageSources): Language =>
-  toSupportedLanguage(query) ??
-  toSupportedLanguage(path) ??
-  toSupportedLanguage(stored) ??
-  toSupportedLanguage(browser) ??
-  DEFAULT_LANGUAGE
+// An explicit `?lang=` parameter or `/en` path wins over the visitor's saved choice. The browser
+// language is left out on purpose (#the-browser-language-does-not-choose-the-page-language).
+export const resolveInitialLanguage = ({ path, query, stored }: LanguageSources): Language =>
+  toSupportedLanguage(query) ?? toSupportedLanguage(path) ?? toSupportedLanguage(stored) ?? DEFAULT_LANGUAGE

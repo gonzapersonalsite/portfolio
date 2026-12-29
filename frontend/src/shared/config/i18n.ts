@@ -475,7 +475,6 @@ const getInitialLanguage = (): Language =>
     path: pathnameLanguage(window.location.pathname),
     query: new URLSearchParams(window.location.search).get(LANGUAGE_QUERY_PARAM),
     stored: readStorage(LANGUAGE_STORAGE_KEY),
-    browser: navigator.language,
   })
 
 // The resources are inline, so init loads nothing: its promise has nothing left to wait for.

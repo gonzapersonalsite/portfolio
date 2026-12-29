@@ -17,7 +17,7 @@ const BILINGUAL_FIELDS = [
   'location',
 ] as const
 
-const LINK_FIELDS = ['cvUrl', 'githubUrl', 'linkedinUrl'] as const
+const LINK_FIELDS = ['cvUrl', 'githubUrl', 'linkedinUrl', 'appsSiteUrl'] as const
 
 describe('static profile content', () => {
   it('the image is local and exists in public/', () => {

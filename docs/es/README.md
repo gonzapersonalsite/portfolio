@@ -96,4 +96,4 @@ Este software es **propietario** y se proporciona **únicamente con fines de eva
 ---
 
 **Desarrollado por Gonzalo Martínez García**
-*Desarrollador Full Stack | Ingeniería de software e innovación*
+*Desarrollador Full Stack*

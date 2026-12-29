@@ -74,7 +74,7 @@ git config core.hooksPath .githooks
 
 ### Quality Gates
 ```bash
-./dev verify                      # Windows: .\dev.cmd verify — runs all 9 repository and frontend gates; the full run is the pre-push hook's
+./dev verify                      # Windows: .\dev.cmd verify — runs all the repository and frontend gates; the full run is the pre-push hook's
 ./dev verify -- <label>           # Windows: .\dev.cmd verify -- <label> — before a commit, the gates the change can move
 ./dev format-fix                  # Windows: .\dev.cmd format-fix — Prettier formatting fix
 ./dev build                       # Windows: .\dev.cmd build — TypeScript compilation + Vite production build

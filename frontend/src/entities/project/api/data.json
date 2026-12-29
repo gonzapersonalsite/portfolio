@@ -673,7 +673,7 @@
         "label": "Agent surface",
         "detail": "Vite plugin generates llms.txt, sitemap, ES/EN HTML shells and .md twins"
       },
-      { "label": "Verification", "detail": "9 containerized quality gates plus pre-push and commit-msg Git hooks" }
+      { "label": "Verification", "detail": "Containerized quality gates plus pre-push and commit-msg Git hooks" }
     ],
     "architectureEs": [
       {
@@ -686,7 +686,7 @@
       },
       {
         "label": "Verificación",
-        "detail": "9 puertas de calidad en contenedores, más hooks de Git pre-push y commit-msg"
+        "detail": "Puertas de calidad en contenedores, más hooks de Git pre-push y commit-msg"
       }
     ],
     "technologies": [

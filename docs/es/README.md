@@ -74,7 +74,7 @@ git config core.hooksPath .githooks
 
 ### Puertas de calidad
 ```bash
-./dev verify                      # Windows: .\dev.cmd verify — ejecuta las 9 puertas del repositorio y del frontend; la corrida completa es la del hook pre-push
+./dev verify                      # Windows: .\dev.cmd verify — ejecuta todas las puertas del repositorio y del frontend; la corrida completa es la del hook pre-push
 ./dev verify -- <etiqueta>        # Windows: .\dev.cmd verify -- <etiqueta> — antes de un commit, las puertas que el cambio puede mover
 ./dev format-fix                  # Windows: .\dev.cmd format-fix — corrige el formato con Prettier
 ./dev build                       # Windows: .\dev.cmd build — compilación TypeScript + build de producción con Vite

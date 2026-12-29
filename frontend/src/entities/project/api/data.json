@@ -181,7 +181,7 @@
     ],
     "images": [
       {
-        "base": "/images/projects/rememora/00-rememora_cover",
+        "base": "/images/projects/rememora/00-rememora_cover-with-six-decks",
         "fullWidth": 1920,
         "altEn": "Three Rememora screens on an amber background: the Today page with the day's decks, a card with its answer, and notes being read aloud.",
         "altEs": "Tres pantallas de Rememora sobre fondo ámbar: la página Hoy con los mazos del día, una tarjeta con su respuesta y unos apuntes leídos en voz alta."
@@ -193,10 +193,10 @@
         "altEs": "Tarjeta de Rememora ya respondida: la pregunta en inglés, la respuesta en español y cuatro botones para decir qué tal la has recordado. Cada botón dice cuándo volvería la tarjeta: hoy mismo o en 9, 11 o 16 días."
       },
       {
-        "base": "/images/projects/rememora/02-rememora_today",
+        "base": "/images/projects/rememora/02-rememora_today-with-six-decks",
         "fullWidth": 1548,
-        "altEn": "Rememora's Today page: 34 cards from five decks. At the top, the deck to start with and the button to study its 11 cards; below, the other four decks with the cards each one has for today.",
-        "altEs": "Página Hoy de Rememora: 34 tarjetas de cinco mazos. Arriba, el mazo por el que empezar y el botón para estudiar sus 11 tarjetas; debajo, los otros cuatro mazos con las tarjetas que tiene hoy cada uno."
+        "altEn": "Rememora's Today page: 32 cards from six decks. At the top, the deck to start with and the button to study its 11 cards; below, four of the others with the cards each one has for today.",
+        "altEs": "Página Hoy de Rememora: 32 tarjetas de seis mazos. Arriba, el mazo por el que empezar y el botón para estudiar sus 11 tarjetas; debajo, cuatro de los demás con las tarjetas que tiene hoy cada uno."
       },
       {
         "base": "/images/projects/rememora/03-rememora_listen",
@@ -223,16 +223,16 @@
         "altEs": "Cuatro tarjetas de Rememora a punto de crearse desde una lista pegada: cada línea lleva una palabra en inglés, un punto y coma y su traducción, y se convierte en una tarjeta que se puede revisar antes."
       },
       {
-        "base": "/images/projects/rememora/07-rememora_catalog",
+        "base": "/images/projects/rememora/07-rememora_catalog-by-subject",
         "fullWidth": 1548,
-        "altEn": "The beginning of Rememora's catalog of ready-made decks: first phrases in English, Spanish, French, German, Italian, Brazilian Portuguese and Japanese, with the number of cards, the subject and the size of each deck.",
-        "altEs": "Principio del catálogo de mazos ya hechos de Rememora: primeras frases en inglés, español, francés, alemán, italiano, portugués de Brasil y japonés, con el número de tarjetas, el tema y el tamaño de cada mazo."
+        "altEn": "The beginning of Rememora's catalog of ready-made decks, sorted by subject. At the top, the search box and the button to choose a subject; below, the first five decks of Spanish, with the number of cards and the size of each one.",
+        "altEs": "Principio del catálogo de mazos ya hechos de Rememora, ordenado por materias. Arriba, el buscador y el botón para elegir una materia; debajo, los cinco primeros mazos de español, con el número de tarjetas y el tamaño de cada uno."
       },
       {
-        "base": "/images/projects/rememora/08-rememora_progress",
+        "base": "/images/projects/rememora/08-rememora_progress-with-213-cards",
         "fullWidth": 1548,
-        "altEn": "Rememora's Progress page: 93% of answers remembered in the last 30 days, and the 223 cards spread over four stages: new, learning, settling and mastered.",
-        "altEs": "Página Progreso de Rememora: un 93 % de respuestas recordadas en los últimos 30 días y las 223 tarjetas repartidas en cuatro etapas: nuevas, aprendiendo, asentándose y dominadas."
+        "altEn": "Rememora's Progress page: 94% of answers remembered in the last 30 days, and the 213 cards spread over four stages: new, learning, settling and mastered.",
+        "altEs": "Página Progreso de Rememora: un 94 % de respuestas recordadas en los últimos 30 días y las 213 tarjetas repartidas en cuatro etapas: nuevas, aprendiendo, asentándose y dominadas."
       }
     ],
     "links": [

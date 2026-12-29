@@ -1,10 +1,9 @@
 ---
 title: El idioma del navegador no elige el idioma de la página
-state: provisional
+state: confirmed
 date: 2026-12-29
 domain: localization
 phase: none
-criterion: El dueño relee la refutación y confirma el orden con la nueva medida de la web publicada, en la que ninguna dirección en español cambia sola de idioma ni Lighthouse señala su canonical.
 ---
 **El idioma del navegador no elige el idioma de la página.** El de una visita sale, por
 este orden, de `?lang=es|en`, del prefijo `/en` de la dirección y de la elección que el
@@ -18,9 +17,9 @@ inglés sin nada guardado: no llega a ver la página en español, y encuentra un
 en inglés donde el HTML dice español. Google pide no redirigir así
 (https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites).
 
-El dueño encargó arreglar ese defecto. Esta forma de arreglarlo la propone el agente: el
-dueño preguntó por ella, conoce el motivo y no la ha confirmado. No cae en ninguna fase,
-porque las del plan están hechas y ninguna la recoge.
+El dueño encargó arreglar ese defecto. Esta forma de arreglarlo la propuso el agente, y el
+dueño la aceptó después de preguntar por ella y conocer el motivo; no la dictó. No cae en
+ninguna fase, porque las del plan están hechas y ninguna la recoge.
 
 ## Refutación
 

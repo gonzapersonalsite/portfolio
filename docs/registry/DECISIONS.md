@@ -1,7 +1,7 @@
 # Registro de decisiones (índice)
 
 GENERADO por tools/board desde `docs/registry/decisions/`. No editar a mano: se reescribe.
-board-fingerprint:9036e28ef3edb513 — su contenido cambió por última vez el 2026-12-29.
+board-fingerprint:d306bde49e5a68ac — su contenido cambió por última vez el 2026-12-29.
 
 Cada decisión es un fichero `docs/registry/decisions/<identidad>.md` con su cabecera de campos y su
 texto; una cita `#<identidad>` resuelve abriendo ese fichero. Cómo se escribe una y cómo
@@ -17,13 +17,12 @@ estado, están en la página de su dominio.
 ## DEUDAS VIVAS (0)
 
 
-## PROVISIONALES (1)
+## PROVISIONALES (0)
 
-- `#the-browser-language-does-not-choose-the-page-language` — El idioma del navegador no elige el idioma de la página (PROVISIONAL 2026-12-29) · none
 
-## EL RESTO (24), SOLO CONTADAS
+## EL RESTO (25), SOLO CONTADAS
 
-CONFIRMADAS 24 · DESCARTADAS 0
+CONFIRMADAS 25 · DESCARTADAS 0
 
 ## Por dominio (8 índices)
 

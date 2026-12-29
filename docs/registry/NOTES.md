@@ -1,7 +1,7 @@
 # Notas de desarrollo (índice)
 
 GENERADO por tools/board desde `docs/registry/deliveries/` y `docs/registry/lessons/`. No editar a mano: se reescribe.
-board-fingerprint:dc02fb820bfe9de4 — su contenido cambió por última vez el 2026-12-29.
+board-fingerprint:61501be2a997272b — su contenido cambió por última vez el 2026-12-29.
 
 Cada entrega es un fichero `docs/registry/deliveries/<fecha>-<tema>.md` con lo que se hizo, cómo se
 verificó y qué costó; cada lección es un fichero `docs/registry/lessons/<identidad>.md` y se cita como
@@ -9,9 +9,10 @@ verificó y qué costó; cada lección es un fichero `docs/registry/lessons/<ide
 entregas dicen cómo llegó a estar así. Aquí van las más recientes de cada clase; todas,
 mes a mes, en su índice del mes.
 
-## Entregas (48; aquí las 20 más recientes)
+## Entregas (49; aquí las 20 más recientes)
 
 - 2026-12-29 `#2026-12-29-rememora-with-its-catalogue-by-subject` Las imágenes de Rememora enseñan su catálogo ordenado por materias
+- 2026-12-29 `#2026-12-29-search-console-verification-and-language-confirmed` La web lleva la verificación de Google Search Console y la decisión del idioma queda confirmada
 - 2026-12-29 `#2026-12-29-spanish-addresses-stay-in-spanish` Las direcciones en español se quedan en español y la ficha de identidad nombra la web de aplicaciones
 - 2026-12-28 `#2026-12-28-rememora-with-recordings-and-synchronization` La ficha de Rememora cuenta la versión 1.1.0, con las grabaciones y la sincronización opcional
 - 2026-12-26 `#2026-12-26-captures-with-rememora-new-texts` Las capturas que enseñaban los textos anteriores de Rememora se rehacen
@@ -30,7 +31,6 @@ mes a mes, en su índice del mes.
 - 2026-11-30 `#2026-11-30-h2-1-exact-optional-property-types` El compilador distingue una propiedad opcional ausente de una presente con undefined
 - 2026-11-30 `#2026-11-30-h2-2-checked-indexed-access` El compilador comprueba el acceso indexado y la portada de un proyecto la garantiza su tipo
 - 2026-11-30 `#2026-11-30-h2-3-type-aware-lint` El lint caza con información de tipos los fallos que el compilador deja pasar
-- 2026-11-26 `#2026-11-26-activation-capture-second-and-linkedin-projects` La activación de NutriManager pasa a segunda imagen y LinkedIn recibe los tres proyectos que faltaban
 
 ## Lecciones (7; aquí las 7 más recientes)
 
@@ -44,7 +44,7 @@ mes a mes, en su índice del mes.
 
 ## Por mes (4 índices)
 
-- `docs/registry/index/notes-2026-12.md` — 2026-12: 16 entregas, 0 lecciones
+- `docs/registry/index/notes-2026-12.md` — 2026-12: 17 entregas, 0 lecciones
 - `docs/registry/index/notes-2026-11.md` — 2026-11: 17 entregas, 0 lecciones
 - `docs/registry/index/notes-2026-10.md` — 2026-10: 15 entregas, 0 lecciones
 - `docs/registry/index/notes-2026-09.md` — 2026-09: 0 entregas, 7 lecciones

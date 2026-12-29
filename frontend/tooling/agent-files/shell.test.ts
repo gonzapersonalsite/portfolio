@@ -82,6 +82,14 @@ describe('buildRouteShell', () => {
     expect(metaContent(shell, 'property', 'og:url')).toEqual(['https://mi-portafolio-gonzalo.vercel.app/'])
   })
 
+  it('carries the Search Console verification of the owner on the home page, where Google checks it', () => {
+    const shell = buildRouteShell(INDEX_HTML, HOME_ROUTE)
+
+    expect(metaContent(shell, 'name', 'google-site-verification')).toEqual([
+      'FZCNMW3NoqWjWTIpKodOET-ZUl_Eo0czDqsafB9YJ-I',
+    ])
+  })
+
   it('gives every route and locale its own lang, title, description, canonical address, og:url and og:locale, once', () => {
     for (const locale of LOCALES) {
       for (const route of ROUTES) {

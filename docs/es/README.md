@@ -15,13 +15,13 @@
 ### 🎨 Experiencia Mesa de Taller (UX)
 - **Estética «Mesa de Taller»:** diseño técnico de mesa de trabajo en modos claro y oscuro, retícula de plano sutil, bordes táctiles y una bahía propia para el duende pixelado SVG artesanal (`PixelGoblin`).
 - **Galería de proyectos interactiva:** visor a pantalla completa sobre `<dialog>` nativo con pies de imagen, tira de miniaturas, zoom hasta 4× (botones, clic o teclado), deslizamiento táctil y retorno determinista del foco.
-- **Conmutador Vista / Arquitectura:** las tarjetas de proyecto alternan entre vista previa del producto (`Vista`) y especificaciones técnicas de arquitectura (`Arquitectura`).
+- **Conmutador Vista / Vídeo / Arquitectura:** las tarjetas de proyecto alternan entre vista previa del producto (`Vista`), su vídeo cuando lo hay en el idioma de la página (`Vídeo`) y especificaciones técnicas de arquitectura (`Arquitectura`).
 - **Motor de temas y control de movimiento:** modos claro y oscuro guiados por variables CSS. El sitio sigue al sistema operativo hasta que el visitante elige un tema (con compatibilidad pasiva si `themeMode` conservaba `glass`), pinta el fondo antes de cargar e incluye pausa directa de animaciones respetando `prefers-reduced-motion`.
 - **Localización dinámica:** soporte bilingüe completo (español/inglés) con conmutador directo `ES` / `EN`, rutas raíz en español y rutas propias en inglés bajo `/en` (además del parámetro `?lang=es|en`) para que compartir cualquier dirección conserve el idioma activo y su vista previa social localizada.
 
 ### 📦 Contenido como datos
 - **Modelo de contenido JSON estático:** proyectos, habilidades (con ejemplos aplicados concretos), experiencia, perfil e idiomas viven en ficheros JSON versionados — sin CMS, sin API, sin base de datos. Añadir un proyecto es un cambio de datos, no de código.
-- **Recursos autohospedados:** todas las imágenes, los iconos y la fuente (Inter Variable autoalojada con rasgos técnicos) se sirven desde el propio sitio — cero hosts de imágenes o fuentes de terceros.
+- **Recursos autohospedados:** todas las imágenes, los vídeos, los iconos y la fuente (Inter Variable autoalojada con rasgos técnicos) se sirven desde el propio sitio — cero hosts de imágenes, vídeos o fuentes de terceros.
 - **Formulario de contacto:** impulsado por EmailJS (solo navegador, sin backend), que se carga solo al enviar un mensaje.
 - **Diseño responsive:** rejillas fluidas CSS Grid/Flexbox con controles HTML nativos optimizados para escritorio, tablet y móvil hasta 320 px con letra ampliada.
 

@@ -133,6 +133,14 @@ otra, con su porqué largo, y aquí queda la línea que la enuncia con su cita.
   móvil estrecho, un zoom alto o los dos con la letra a 24 píxeles no obligan
   a desplazarse de lado: en una ventana estrecha para su letra, una palabra
   más ancha que la página se parte ([index.css](frontend/src/app/styles/index.css)).
+- **El vídeo de un proyecto es una vista más de su tarjeta.** Está entre
+  `Vista` y `Arquitectura`, y no en la galería, que sigue siendo un visor de
+  imágenes. Lo ofrece solo la página en el idioma que habla, no se descarga
+  nada hasta que alguien lo abre y no arranca solo; los subtítulos van en la
+  imagen y la transcripción, debajo
+  ([ProjectCard.tsx](frontend/src/entities/project/ui/ProjectCard.tsx),
+  [ProjectVideoPlayer.tsx](frontend/src/entities/project/ui/ProjectVideoPlayer.tsx),
+  `#a-project-video-is-one-more-view-of-its-card`).
 - **Una imagen reserva su hueco antes de llegar.** Toda imagen de contenido
   declara su proporción y tiene un sustituto si falla
   ([ImageWithFallback.tsx](frontend/src/shared/ui/ImageWithFallback.tsx)), así
@@ -150,8 +158,10 @@ otra, con su porqué largo, y aquí queda la línea que la enuncia con su cita.
   que esta página llega a quien selecciona
   ([index.css](frontend/src/app/styles/index.css)). En papel no hay «Leer más»:
   se imprime el texto entero de cada tarjeta, y los filtros, los conmutadores
-  `Vista`/`Arquitectura` y los contadores de capturas no salen
-  ([ProjectCard.tsx](frontend/src/entities/project/ui/ProjectCard.tsx)).
+  de vista y los contadores de capturas no salen
+  ([ProjectCard.tsx](frontend/src/entities/project/ui/ProjectCard.tsx)). De un
+  vídeo abierto salen su portada y, si está desplegada, la transcripción
+  ([ProjectVideoPlayer.tsx](frontend/src/entities/project/ui/ProjectVideoPlayer.tsx)).
 
 ## Lo que sigue abierto
 

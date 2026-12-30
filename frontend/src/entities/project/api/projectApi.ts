@@ -6,6 +6,7 @@ const projects: Project[] = projectsData.map((project) => ({
   ...project,
   type: toProjectType(project.type),
   images: toProjectImages(project.images, project.id),
+  videos: project.videos ?? {},
   links: project.links.map((link) => ({ ...link, kind: toProjectLinkKind(link.kind) })),
 }))
 

@@ -77,6 +77,7 @@ const resources = {
         filterLabel: 'Filter by platform',
         viewModeLabel: 'Card display mode',
         viewTab: 'Preview',
+        videoTab: 'Video',
         archTab: 'Architecture',
         specsTitle: 'Architecture Breakdown',
         openGalleryCta: 'View Screenshots ({{count}})',
@@ -102,6 +103,11 @@ const resources = {
           loading: 'Loading image…',
           loaded: 'Image loaded.',
           loadError: 'This image could not be loaded.',
+          retry: 'Try again',
+        },
+        video: {
+          transcript: 'Transcript',
+          loadError: 'This video could not be loaded.',
           retry: 'Try again',
         },
         types: {
@@ -305,6 +311,7 @@ const resources = {
         filterLabel: 'Filtrar por plataforma',
         viewModeLabel: 'Modo de vista de la tarjeta',
         viewTab: 'Vista',
+        videoTab: 'Vídeo',
         archTab: 'Arquitectura',
         specsTitle: 'Radiografía técnica',
         openGalleryCta: 'Ver capturas ({{count}})',
@@ -330,6 +337,11 @@ const resources = {
           loading: 'Cargando imagen…',
           loaded: 'Imagen cargada.',
           loadError: 'No se ha podido cargar esta imagen.',
+          retry: 'Reintentar',
+        },
+        video: {
+          transcript: 'Transcripción',
+          loadError: 'No se ha podido cargar este vídeo.',
           retry: 'Reintentar',
         },
         types: {

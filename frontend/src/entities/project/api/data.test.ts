@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, it, expect } from 'vitest'
-import type { Project } from '../model/types'
+import { SUPPORTED_LANGUAGES } from '@/shared/config'
 import { PROJECT_LINK_KINDS } from '../model/projectLinks'
 import {
   PROJECT_COVER_RATIO,
@@ -9,16 +9,26 @@ import {
   projectImageUrl,
   type ProjectImageVariant,
 } from '../model/projectImages'
-import data from './data.json'
+import { projectVideoPosterUrl, projectVideoUrl } from '../model/projectVideos'
+import { getAllProjects } from './projectApi'
 
-const projects = data as Project[]
+const projects = getAllProjects()
+const videos = projects.flatMap((project) =>
+  SUPPORTED_LANGUAGES.flatMap((language) => {
+    const video = project.videos[language]
+    return video ? [{ projectId: project.id, language, video }] : []
+  }),
+)
 const publicImages = new Set(Object.keys(import.meta.glob('/public/images/**/*')))
+const publicVideos = Object.keys(import.meta.glob('/public/videos/**/*'))
 const VARIANTS: readonly ProjectImageVariant[] = ['thumb', 'card', 'full']
 const MAX_ALT_LENGTH = 250
 
+const publicFile = (url: string): Buffer => readFileSync(resolve(import.meta.dirname, `../../../../public${url}`))
+
 // Size from the WebP header: lossy (VP8), lossless (VP8L) and extended (VP8X) files.
 const webpSize = (url: string): { width: number; height: number } => {
-  const bytes = readFileSync(resolve(import.meta.dirname, `../../../../public${url}`))
+  const bytes = publicFile(url)
   const format = bytes.toString('ascii', 12, 16)
   if (format === 'VP8 ') return { width: bytes.readUInt16LE(26) & 0x3fff, height: bytes.readUInt16LE(28) & 0x3fff }
   if (format === 'VP8L') {
@@ -29,6 +39,17 @@ const webpSize = (url: string): { width: number; height: number } => {
   throw new Error(`not a WebP file: ${url}`)
 }
 const webpWidth = (url: string): number => webpSize(url).width
+
+// Size from the track headers of an MP4 file, as 16.16 fixed point: the picture's is the one that has a size.
+const mp4Size = (url: string): { width: number; height: number } => {
+  const bytes = publicFile(url)
+  for (let header = bytes.indexOf('tkhd'); header !== -1; header = bytes.indexOf('tkhd', header + 1)) {
+    const size = header + (bytes[header + 4] === 1 ? 92 : 80)
+    const width = bytes.readUInt32BE(size) / 0x10000
+    if (width > 0) return { width, height: bytes.readUInt32BE(size + 4) / 0x10000 }
+  }
+  throw new Error(`no picture track in ${url}`)
+}
 
 describe('static project content', () => {
   it('has at least one project', () => {
@@ -129,6 +150,35 @@ describe('static project content', () => {
         expect(image.altEn, image.base).not.toBe(image.altEs)
       }
     }
+  })
+
+  it.each(videos)('keeps the $language video of $projectId in its folder, by language', (listed) => {
+    const { projectId, language, video } = listed
+    expect(video.base).toMatch(new RegExp(`^/videos/projects/${projectId}/[\\w-]+-${language}$`))
+  })
+
+  it('ships the file and the poster of every video, and no other', () => {
+    const shown = videos.flatMap(({ video }) => [projectVideoUrl(video), projectVideoPosterUrl(video)])
+    expect([...publicVideos].sort()).toEqual(shown.map((url) => `/public${url}`).sort())
+  })
+
+  it.each(videos)('records the real size of the $language video of $projectId and of its poster', ({ video }) => {
+    const { width, height } = video
+    expect(mp4Size(projectVideoUrl(video))).toEqual({ width, height })
+    expect(webpSize(projectVideoPosterUrl(video))).toEqual({ width, height })
+  })
+
+  // A player that finds the index at the end has to go and look for it before it can start.
+  it.each(videos)('ships the $language video of $projectId with its index first', ({ video }) => {
+    const bytes = publicFile(projectVideoUrl(video))
+    expect(bytes.indexOf('moov')).toBeGreaterThan(-1)
+    expect(bytes.indexOf('moov')).toBeLessThan(bytes.indexOf('mdat'))
+  })
+
+  it.each(videos)('names the $language video of $projectId and writes down what it says', ({ video }) => {
+    expect(video.label.trim().length).toBeGreaterThan(0)
+    expect(video.label.length).toBeLessThanOrEqual(MAX_ALT_LENGTH)
+    expect(video.transcript.length).toBeGreaterThan(video.label.length)
   })
 
   it('only links known kinds over https, each address once per project', () => {

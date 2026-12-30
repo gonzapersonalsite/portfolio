@@ -1,4 +1,4 @@
-import React, { useId, useMemo, useState } from 'react'
+import React, { useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toSupportedLanguage } from '@/shared/config'
 import { getLocalizedText, useFindableDisclosure } from '@/shared/lib'
@@ -18,11 +18,13 @@ import {
   StarIcon,
   StoreIcon,
 } from '@/shared/ui'
+import { cardViewsFor, shownCardView, type CardView } from '../model/cardViews'
 import { PROJECT_LINK_KINDS, isPrimaryLink, type ProjectLinkKind } from '../model/projectLinks'
 import { PROJECT_COVER_RATIO, projectCoverSources, projectImageUrl } from '../model/projectImages'
 import type { Project, ProjectImage } from '../model/types'
 import { splitDescription } from '../lib/splitDescription'
 import ProjectGallery, { type GallerySlide, type GallerySlides } from './ProjectGallery'
+import ProjectVideoPlayer from './ProjectVideoPlayer'
 import './ProjectCard.css'
 
 const LINK_ICONS: Record<ProjectLinkKind, React.ReactElement> = {
@@ -41,6 +43,12 @@ const TYPE_ICONS: Record<Project['type'], React.ReactElement> = {
   OTHER: <CodeIcon />,
 }
 
+const VIEW_LABEL_KEYS: Record<CardView, string> = {
+  view: 'projects.viewTab',
+  video: 'projects.videoTab',
+  architecture: 'projects.archTab',
+}
+
 export interface ProjectCardProps {
   readonly project: Project
   readonly priority?: boolean
@@ -48,8 +56,6 @@ export interface ProjectCardProps {
   readonly titleComponent?: 'h2' | 'h3'
   readonly variant?: 'default' | 'flagship'
 }
-
-type CardStageView = 'view' | 'architecture'
 
 const ProjectCard: React.FC<ProjectCardProps> = ({
   project,
@@ -61,8 +67,9 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
   const { t, i18n } = useTranslation()
   const language = toSupportedLanguage(i18n.language) ?? 'es'
   const { expanded, toggle, contentRef } = useFindableDisclosure<HTMLDivElement>()
-  const [stageView, setStageView] = useState<CardStageView>('view')
+  const [chosenView, setChosenView] = useState<CardView>('view')
   const [galleryOpen, setGalleryOpen] = useState(false)
+  const playerRef = useRef<HTMLVideoElement>(null)
   const titleId = useId()
 
   const title = getLocalizedText(language, project.titleEn, project.titleEs)
@@ -72,6 +79,9 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
   const [cover] = project.images
   const coverSources = projectCoverSources(project)
   const coverAlt = getLocalizedText(language, cover.altEn, cover.altEs)
+  const video = project.videos[language]
+  const views = cardViewsFor(video)
+  const currentView = shownCardView(chosenView, views)
   const orderIndex = String(project.order).padStart(2, '0')
   const HeadingTag = titleComponent
 
@@ -85,7 +95,10 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
     return [toSlide(first), ...rest.map(toSlide)]
   }, [project.images, language])
 
-  const openGallery = () => setGalleryOpen(true)
+  const openGallery = () => {
+    playerRef.current?.pause()
+    setGalleryOpen(true)
+  }
 
   return (
     <article
@@ -108,22 +121,17 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
         </div>
 
         <div className="project-card__view-switch wb-no-print" role="group" aria-label={t('projects.viewModeLabel')}>
-          <button
-            type="button"
-            className="project-card__view-btn"
-            aria-pressed={stageView === 'view'}
-            onClick={() => setStageView('view')}
-          >
-            {t('projects.viewTab')}
-          </button>
-          <button
-            type="button"
-            className="project-card__view-btn"
-            aria-pressed={stageView === 'architecture'}
-            onClick={() => setStageView('architecture')}
-          >
-            {t('projects.archTab')}
-          </button>
+          {views.map((view) => (
+            <button
+              key={view}
+              type="button"
+              className="project-card__view-btn"
+              aria-pressed={currentView === view}
+              onClick={() => setChosenView(view)}
+            >
+              {t(VIEW_LABEL_KEYS[view])}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -153,7 +161,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
         </div>
 
         <div className="project-card__stage">
-          {stageView === 'view' ? (
+          {currentView === 'view' ? (
             <button
               type="button"
               className="project-card__cover-btn"
@@ -182,7 +190,11 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                 <span>{project.images.length}</span>
               </span>
             </button>
-          ) : (
+          ) : null}
+          {currentView === 'video' && video ? (
+            <ProjectVideoPlayer key={video.base} video={video} playerRef={playerRef} />
+          ) : null}
+          {currentView === 'architecture' ? (
             <div className="project-card__specs">
               <p className="project-card__specs-title">{t('projects.specsTitle')}</p>
               <dl className="project-card__specs-list">
@@ -194,7 +206,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                 ))}
               </dl>
             </div>
-          )}
+          ) : null}
         </div>
       </div>
 
@@ -221,7 +233,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
               <span>{t(PROJECT_LINK_KINDS[link.kind].labelKey)}</span>
             </a>
           ))}
-          {slides.length > 0 && stageView === 'architecture' ? (
+          {slides.length > 0 && currentView !== 'view' ? (
             <button type="button" className="wb-btn-secondary project-card__action-btn" onClick={openGallery}>
               <GalleryIcon />
               <span>{t('projects.openGalleryCta', { count: slides.length })}</span>

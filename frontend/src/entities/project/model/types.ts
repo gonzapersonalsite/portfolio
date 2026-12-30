@@ -31,6 +31,23 @@ export const toProjectImages = (images: ProjectImage[], projectId: string): Proj
   return [cover, ...rest]
 }
 
+export interface ProjectVideo {
+  // Path without the file suffix; the files are `<base>.mp4` and `<base>-poster.webp`
+  // (see projectVideos.ts).
+  base: string
+  // Intrinsic size of both files, so the player keeps its place before it loads.
+  width: number
+  height: number
+  label: string
+  transcript: string
+}
+
+// #a-project-video-is-one-more-view-of-its-card
+export interface ProjectVideos {
+  en?: ProjectVideo
+  es?: ProjectVideo
+}
+
 export interface ProjectArchitectureSpec {
   label: string
   detail: string
@@ -46,6 +63,7 @@ export interface Project {
   architectureEs: ProjectArchitectureSpec[]
   technologies: string[]
   images: ProjectImages
+  videos: ProjectVideos
   links: ProjectLink[]
   type: ProjectType
   featured: boolean

@@ -15,13 +15,13 @@
 ### 🎨 Crafting-Bench Experience (UX)
 - **Mesa de Taller Interface:** Technical drafting-table aesthetic across Light and Dark modes, subtle grid surface, tactile borders, and a dedicated rig bay hosting an animated handmade pixel-art mascot (`PixelGoblin`).
 - **Interactive Project Gallery:** Native `<dialog>` full-screen viewer with captions, thumbnail strip, zoom up to 4× (buttons, click, or keyboard), touch swipe support, and deterministic keyboard focus return.
-- **Preview & Architecture Mode:** Flagship and regular project cards switch directly between product preview (`Vista` / `Preview`) and technical architecture breakdown (`Arquitectura` / `Architecture`).
+- **Preview, Video & Architecture Mode:** Flagship and regular project cards switch directly between product preview (`Vista` / `Preview`), its video when there is one in the language of the page (`Vídeo` / `Video`), and technical architecture breakdown (`Arquitectura` / `Architecture`).
 - **Theme Engine & Motion Control:** Light and Dark modes driven by CSS custom properties. The site follows the operating system until the visitor picks a theme, keeps legacy `'glass'` storage safely falling back to OS preference without overwriting it, and provides a direct animation pause toggle respecting `prefers-reduced-motion`.
 - **Dynamic Localization:** full bilingual support (Spanish/English) with direct `ES` / `EN` route switching, Spanish root routes and dedicated `/en` routes (plus `?lang=es|en` query overrides) so sharing any URL preserves the active language and its localized social preview.
 
 ### 📦 Content as Data
 - **Static JSON content model:** projects, skills (with concrete applied examples), experience, profile, and spoken languages live in versioned JSON files — no CMS, no API, no database. Adding a project is a data change, not a code change.
-- **Self-hosted assets:** every image, icon and font (self-hosted Inter Variable with technical alternates) is served from the site itself — zero third-party image or font hosts.
+- **Self-hosted assets:** every image, video, icon and font (self-hosted Inter Variable with technical alternates) is served from the site itself — zero third-party image, video or font hosts.
 - **Contact form:** powered by EmailJS (browser-only, no backend required), loaded only when a message is sent.
 - **Responsive Design:** fluid CSS Grid and Flexbox layouts with native accessible controls optimized for desktop, tablet, and mobile devices down to 320 px with enlarged text.
 

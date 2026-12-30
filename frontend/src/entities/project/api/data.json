@@ -235,6 +235,15 @@
         "altEs": "Página Progreso de Rememora: un 94 % de respuestas recordadas en los últimos 30 días y las 213 tarjetas repartidas en cuatro etapas: nuevas, aprendiendo, asentándose y dominadas."
       }
     ],
+    "videos": {
+      "es": {
+        "base": "/videos/projects/rememora/rememora_memo-tour-es",
+        "width": 1080,
+        "height": 1920,
+        "label": "Memo, el elefante de Rememora, enseña la aplicación en medio minuto",
+        "transcript": "Memo, un elefantito azul, suspira junto a un móvil más alto que él. «El lunes me lo sabía todo… y hoy, ni idea. Menos mal que tengo Rememora». En la pantalla aparece la página Hoy, con 32 tarjetas en seis mazos. «Cada día me pone lo que toca repasar». Abre el mazo Examen de anatomía. «A ver… ¿cuántos huesos tiene la mano? Mmm…». Pide la respuesta y da un salto. «¡Veintisiete! ¡Lo sabía!». Señala los cuatro botones de abajo, que dicen cuándo volverá la tarjeta. «Si me cuesta, vuelve hoy mismo. Si me la sé, en unos días». Luego aparecen unos apuntes de clase y se pone unos cascos. «¿Y en el autobús? Me lee los apuntes. Sin cuenta y sin anuncios. Rememora. Para que no se te olvide». Y se despide con la mano."
+      }
+    },
     "links": [
       {
         "kind": "site",

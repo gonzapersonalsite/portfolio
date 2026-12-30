@@ -24,8 +24,9 @@ The project is a **fully static frontend application**. There is no backend, no 
 - Content images are **self-hosted** under `frontend/public/images/`: one folder per project slug, the profile photo in `profile/` and the generic `no-image.svg` fallback. The profile fallback (`profile-fallback.webp`) and the social preview (`og-cover-mesa-taller-gonzalo-martinez-garcia.jpg`) sit at `frontend/public/`, and the "G" monogram icons (`g-workbench.*` SVG, ICO and apple-touch PNG) in `frontend/public/icons/`.
 - Every project image ships in three WebP widths (`-thumb` 160 px, `-800`, `-full`) and records its full width and English/Spanish alt texts in the data. Covers are composed at exactly 16:9, the ratio the cards reserve, so they are never cropped and nothing shifts while they load.
 - The fullscreen gallery keeps one selected full-size image, with browser load/error events and a cache-completion check. Retry is explicit and limited to that image; navigation and close remain usable while loading or after failure, with zoom available only after success. These local resource states do not change the static content model or the project listing.
+- A project can carry one video per language, self-hosted under `frontend/public/videos/projects/` with its poster. The card shows it as one more view, only to the readers of that language, and nothing is downloaded until someone opens it (`#a-project-video-is-one-more-view-of-its-card`). Its load error and retry belong to `entities/project/ui/ProjectVideoPlayer.tsx`.
 - The Inter font is bundled (`@fontsource-variable/inter`) and its latin file is preloaded by the build.
-- External image and font hosts are forbidden: the data-integrity tests reject external image URLs and the Content-Security-Policy would block them.
+- External image, video and font hosts are forbidden: the data-integrity tests reject external image and video URLs and the Content-Security-Policy would block them.
 
 ### 📬 Contact
 - The contact form runs entirely in the browser via **EmailJS**; there is no server-side mail handling. The SDK is loaded only when a message is sent, and one 15-second deadline covers both loading it and waiting for the send. A late SDK load never starts a send after that deadline; if sending has already started, the message may still arrive, so the visitor is asked to email instead of resending. Fields are validated in the visitor's language and remain read-only while sending, preserving focus and preventing edits from being erased by a successful response.
@@ -162,13 +163,14 @@ Every record has an `id` (projects use it as their slug and image folder). † m
 | Entity | JSON location (under `frontend/src/`) | Key fields |
 |---|---|---|
 | Profile | `entities/profile/api/data.json` | subtitle†, description†, focusAreas (label† and technologies of each Home tile), about*† (title, intro title, summary, philosophy), sentence†, fullName†, location†; email, githubUrl, linkedinUrl, appsSiteUrl (structured data only), cvUrl, logoText, imageUrl |
-| Project | `entities/project/api/data.json` | title†, description†, architecture† (`{ label, detail }[]`), technologies (names, shown untranslated), images (ordered `base`, `fullWidth`, `altEn`/`altEs`; the first is the cover), links (ordered `kind` + `url`; kinds registered in `entities/project/model/projectLinks.ts`), type (`WEB`/`DESKTOP`/`MOBILE`/`OTHER`), featured, order |
+| Project | `entities/project/api/data.json` | title†, description†, architecture† (`{ label, detail }[]`), technologies (names, shown untranslated), images (ordered `base`, `fullWidth`, `altEn`/`altEs`; the first is the cover), videos (optional, one per language it speaks: `base`, `width`, `height`, `label`, `transcript`), links (ordered `kind` + `url`; kinds registered in `entities/project/model/projectLinks.ts`), type (`WEB`/`DESKTOP`/`MOBILE`/`OTHER`), featured, order |
 | Skill | `entities/skill/api/data.json` | name†, applied† (evidence in real projects/work), level (0-100, feeds `getCoreSkills`), category (one of `SKILL_CATEGORY_ORDER`, translated through i18n), order |
 | Experience | `entities/experience/api/data.json` | company†, position†, startDate, endDate (omitted for the current role), description†, technologies |
 | SpokenLanguage | `entities/spoken-language/api/data.json` | name†, level†, order |
 
 **Integrity rules** (enforced by `data.test.ts` per entity):
 - Every referenced image must be a local path that exists under `frontend/public/images/`. Each project image ships its `-thumb`, `-800` and `-full` variants at the widths `fullWidth` implies (never upscaled), every cover is exactly 16:9, every image has alt texts in both languages (different, at most 250 characters), and no project image ships unused.
+- Every project video ships its file and its poster under `frontend/public/videos/projects/`, both at the size the data records, with the index of the file first, a label and a transcript; no video file ships unused.
 - Project links use a registered kind and an `https` address, with no address repeated within a project.
 - Technologies are listed once per project or experience; skill categories come from `SKILL_CATEGORY_ORDER`.
 - Collections must be ordered (projects/skills/languages by `order` asc; experiences by `endDate DESC NULLS FIRST, startDate DESC`).

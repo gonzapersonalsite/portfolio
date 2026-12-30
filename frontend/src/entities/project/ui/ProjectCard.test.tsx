@@ -1,10 +1,27 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { getAllProjects } from '../api/projectApi'
 import { i18n } from '@/shared/config'
+import type { Project, ProjectVideo } from '../model/types'
 import ProjectCard, { type ProjectCardProps } from './ProjectCard'
 
 const kanban = getAllProjects().find((project) => project.links.length > 1)!
+
+const spanishVideo: ProjectVideo = {
+  base: '/videos/projects/demo/demo_tour-es',
+  width: 1080,
+  height: 1920,
+  label: 'Un paseo por la demo',
+  transcript: 'Un elefante azul saluda.',
+}
+const englishVideo: ProjectVideo = {
+  ...spanishVideo,
+  base: '/videos/projects/demo/demo_tour-en',
+  label: 'A tour of the demo',
+}
+
+// A project with a video only for the readers of Spanish.
+const filmed: Project = { ...kanban, videos: { es: spanishVideo } }
 
 const renderCard = (props: Pick<ProjectCardProps, 'titleComponent'> = {}) =>
   render(<ProjectCard project={kanban} {...props} />)
@@ -17,6 +34,8 @@ describe('ProjectCard', () => {
 
   afterEach(() => {
     document.documentElement.style.removeProperty('font-size')
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
   })
 
   it('follows the interface language', async () => {
@@ -91,5 +110,72 @@ describe('ProjectCard', () => {
     if (!firstSpec) throw new Error('expected a project with an architecture breakdown')
     expect(screen.getByText(firstSpec.label)).toBeTruthy()
     expect(screen.getByText(firstSpec.detail)).toBeTruthy()
+  })
+
+  it('offers the video of the project as one more view, and leaves the screenshots at hand', async () => {
+    await i18n.changeLanguage('es')
+    render(<ProjectCard project={filmed} />)
+    expect(screen.queryByLabelText('Un paseo por la demo')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Vídeo' }))
+
+    expect(screen.getByRole('button', { name: 'Vídeo' }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: 'Vista' }).getAttribute('aria-pressed')).toBe('false')
+    expect(screen.getByLabelText('Un paseo por la demo').tagName).toBe('VIDEO')
+    expect(screen.getByRole('button', { name: `Ver capturas (${kanban.images.length})` })).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Vista' }))
+    expect(screen.queryByLabelText('Un paseo por la demo')).toBeNull()
+  })
+
+  it('offers no video to a reader of a language it does not speak', () => {
+    render(<ProjectCard project={filmed} />)
+
+    expect(screen.getByRole('button', { name: 'Preview' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Video' })).toBeNull()
+  })
+
+  it('goes back to the preview when the page changes to a language without the video', async () => {
+    await i18n.changeLanguage('es')
+    render(<ProjectCard project={filmed} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Vídeo' }))
+
+    await act(() => i18n.changeLanguage('en'))
+
+    expect(screen.getByRole('button', { name: 'Preview' }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: `Open image gallery for ${kanban.titleEn}` })).toBeTruthy()
+  })
+
+  it('starts afresh with the video of the other language when there is one in each', async () => {
+    await i18n.changeLanguage('es')
+    render(<ProjectCard project={{ ...filmed, videos: { es: spanishVideo, en: englishVideo } }} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Vídeo' }))
+    fireEvent.error(screen.getByLabelText('Un paseo por la demo'))
+    expect(screen.getByRole('alert')).toBeTruthy()
+
+    await act(() => i18n.changeLanguage('en'))
+
+    expect(screen.getByLabelText('A tour of the demo').tagName).toBe('VIDEO')
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('pauses the video when the gallery opens over it', async () => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    )
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+    await i18n.changeLanguage('es')
+    render(<ProjectCard project={filmed} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Vídeo' }))
+    expect(pause).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: `Ver capturas (${kanban.images.length})` }))
+
+    expect(screen.getByRole('dialog')).toBeTruthy()
+    expect(pause).toHaveBeenCalledOnce()
   })
 })

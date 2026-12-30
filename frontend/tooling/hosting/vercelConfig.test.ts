@@ -91,6 +91,12 @@ describe('vercel.json', () => {
     for (const href of iconLinks) expect(href, href).toMatch(/^\/icons\/[\w.-]+$/)
     expect(headerOf('/icons/(.*)', 'Cache-Control')).toContain('immutable')
   })
+
+  it('caches the images and the videos of the projects as immutable', () => {
+    for (const source of ['/images/(.*)', '/videos/(.*)']) {
+      expect(headerOf(source, 'Cache-Control'), source).toContain('immutable')
+    }
+  })
 })
 
 describe('index.html', () => {

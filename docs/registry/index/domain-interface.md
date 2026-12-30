@@ -1,13 +1,14 @@
 # Interfaz: temas, tamaño de letra, foco y accesibilidad (índice)
 
 GENERADO por tools/board desde `docs/registry/decisions/` y `docs/registry/lessons/`. No editar a mano: se reescribe.
-board-fingerprint:5b8c0818d947d7cc — su contenido cambió por última vez el 2026-12-04.
+board-fingerprint:60276bf5773dc794 — su contenido cambió por última vez el 2026-12-30.
 
 Cada decisión y cada lección del dominio `interface`, por identidad; todas rigen hoy. Antes de tocar este
 sistema se consulta esta página. El índice principal es `docs/registry/DECISIONS.md`.
 
-## CONFIRMADAS (7)
+## CONFIRMADAS (8)
 
+- `#a-project-video-is-one-more-view-of-its-card` — El vídeo de un proyecto es una vista más de su tarjeta, y solo para quien lee en su idioma (CONFIRMED 2026-12-30) · none
 - `#intent-based-page-prefetch` — Las páginas se precargan solo al mostrar intención de navegar (CONFIRMED 2026-12-04) · none
 - `#visual-redesign-workbench-two-themes` — Dirección «Mesa de Taller» en claro y oscuro con controles HTML directos (CONFIRMED 2026-11-26) · F3
 - `#workbench-type-is-self-hosted-inter-with-technical-features` — La tipografía de «Mesa de Taller» es Inter Variable autoalojada con rasgos técnicos (CONFIRMED 2026-11-26) · F3

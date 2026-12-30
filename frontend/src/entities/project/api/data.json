@@ -48,7 +48,7 @@
     ],
     "images": [
       {
-        "base": "/images/projects/quotidia/00-quotidia_capsule-planning-and-alarms",
+        "base": "/images/projects/quotidia/00-quotidia_planning-and-alarm-choice",
         "fullWidth": 1920,
         "altEn": "Three Quotidia screens on a teal background: the daily timeline, an event with alarm and notification reminders, and the ringing alarm with Stop and Snooze controls.",
         "altEs": "Tres pantallas de Quotidia sobre fondo verde azulado: el horario del día, un evento con recordatorios de alarma y notificación, y la alarma sonando con controles para detenerla o posponerla."
@@ -60,7 +60,7 @@
         "altEs": "Pantalla Hoy de Quotidia: la prioridad del día sobre un horario de tareas, eventos y tiempo reservado, con las tareas completadas marcadas y la hora actual indicada."
       },
       {
-        "base": "/images/projects/quotidia/02-quotidia_event-alarm-reminders",
+        "base": "/images/projects/quotidia/02-quotidia_event-reminders-and-share",
         "fullWidth": 1458,
         "altEn": "Editing event reminders in Quotidia: the reminder one hour before is an alarm, and the reminder one day before is a notification.",
         "altEs": "Edición de recordatorios de un evento en Quotidia: el de una hora antes es una alarma y el de un día antes es una notificación."
@@ -72,7 +72,7 @@
         "altEs": "Alarma de Quotidia a las 8:30 para el taller de Olmo Bakery, que empieza en una hora, con controles para detenerla o posponerla 5 minutos."
       },
       {
-        "base": "/images/projects/quotidia/04-quotidia_notes-folder-icon",
+        "base": "/images/projects/quotidia/04-quotidia_notes-search-by-content",
         "fullWidth": 1458,
         "altEn": "Quotidia's Notes: folder chips above the list, two pinned notes and the rest, each with when it changed and, when filed, its folder, beside search and Trash.",
         "altEs": "Notas de Quotidia: carpetas sobre la lista, dos notas fijadas y las demás, cada una con cuándo cambió y, si la tiene, su carpeta, junto al buscador y la papelera."
@@ -84,19 +84,19 @@
         "altEs": "Calendario de Quotidia de septiembre de 2026, con el día 29 seleccionado, eventos recurrentes y marcas de estado de tareas, y controles de vista mensual, semanal y anual."
       },
       {
-        "base": "/images/projects/quotidia/06-quotidia_tasks-round-add-button",
+        "base": "/images/projects/quotidia/06-quotidia_tasks-search-by-description",
         "fullWidth": 1458,
         "altEn": "Quotidia's tasks for today, with search and status filters, scheduled times, estimated durations, a high-priority task and a repeating task.",
         "altEs": "Tareas de hoy en Quotidia, con buscador y filtros de estado, horarios, duraciones estimadas, una tarea de prioridad alta y una tarea recurrente."
       },
       {
-        "base": "/images/projects/quotidia/07-quotidia_goals-round-add-button",
+        "base": "/images/projects/quotidia/07-quotidia_goals-search-by-description",
         "fullWidth": 1458,
         "altEn": "Active goals in Quotidia, with search and filters, milestone progress rings, areas, target dates and short descriptions.",
         "altEs": "Metas activas en Quotidia, con buscador y filtros, anillos de progreso de hitos, áreas, fechas objetivo y descripciones breves."
       },
       {
-        "base": "/images/projects/quotidia/08-quotidia_journal-write-today-pill",
+        "base": "/images/projects/quotidia/08-quotidia_journal-search-by-content",
         "fullWidth": 1458,
         "altEn": "Quotidia's journal: dated entries with titles, text and moods, search, a month selector and a Write today button.",
         "altEs": "Diario de Quotidia: entradas fechadas con título, texto y estado de ánimo, buscador, selector de mes y botón para escribir hoy."
@@ -718,7 +718,7 @@
         "altEs": "Inicio del portafolio en tema oscuro: ubicación, distintivo de disponibilidad, titular, nombre y puesto, presentación y botones de acción, junto a un panel con el duende programando, la foto de perfil y cuatro áreas de trabajo."
       },
       {
-        "base": "/images/projects/portfolio/01-portfolio_projects-with-rememora-dark-en",
+        "base": "/images/projects/portfolio/01-portfolio_projects-cover-with-share-dark-en",
         "fullWidth": 1440,
         "altEn": "Portfolio projects page in the dark theme: heading, introduction, platform filters with counts and the first project card with its badges, a Preview and Architecture switch, description and cover.",
         "altEs": "Página de proyectos en tema oscuro: encabezado, introducción, filtros por plataforma con recuento y la primera tarjeta con sus insignias, un conmutador Vista/Arquitectura, la descripción y la portada."
